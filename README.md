@@ -6,7 +6,7 @@ Brauzerda ishlaydigan ochiq dunyo avto o‘yini. O‘zbekistondan ilhomlangan 8 
 
 ## Nimalar bor
 
-- **18 ta mashina.** Oltitasi shu o‘yin uchun yasalgan, qolganlari mashhur mashinalarning modellari. Har birining o‘z motori, ovozi, osmasi va saloni bor.
+- **12 ta mashina.** Hammasi mashhur mashinalarning modellari. Har birining o‘z motori, ovozi, osmasi va saloni bor.
 - **Tyuning.** Motor, uzatma, osma, shina, tormoz, vazn, qanot, bamper va disklar. Balonlarni ichkariga yoki tashqariga surish ham mumkin.
 - **Salon ko‘rinishi.** Haydovchining qo‘llari rul bilan birga buriladi, asboblar paneli ishlaydi.
 - **12 ta poyga**, drift, tezlik va sakrash zonalari, vodiyda yashiringan Humo qushlari.

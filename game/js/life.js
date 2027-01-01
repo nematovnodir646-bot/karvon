@@ -1,5 +1,5 @@
 // Hayot: tomoshabinlar, kafe terrasalari, gulzorlar, kiosklar, tribunalar, to'xtab turgan mashinalar
-import { T, U } from './gfx.js'; import { M, YZ, uvShop } from './bmat.js'; import { rnd, rr, pk, seed, odam, gumbazli, maysazor, skameyka, T128 as W1 } from './arch.js'; import { EV } from './game.js';
+import { T, U } from './gfx.js'; import { M, YZ, uvShop } from './bmat.js'; import { rnd, rr, pk, seed, odam, gumbazli, maysazor, skameyka, T128 as W1 } from './arch.js'; import { EV } from './game.js'; import { MeshView } from './mcar.js'; import { MODEL } from './mspec.js';
 const PI = Math.PI, TK = [M.ikat, M.sozana, M.gilam];
 // nuqta atrofida to'siq bormi
 export const taken = (S, x, z, r) => { let b = false; S.near(x, z, o => { if (b) return; const dx = x - o.x, dz = z - o.z; if (o.t === 0) { if (Math.hypot(dx, dz) < o.r + r) b = true; } else { const u = Math.max(0, Math.abs(dx * o.c + dz * o.s) - o.hx), v = Math.max(0, Math.abs(-dx * o.s + dz * o.c) - o.hz); if (u * u + v * v < r * r) b = true; } }); return b; };
@@ -30,6 +30,13 @@ export class Life {
 // to'xtab turgan mashinalar: eng yaqin joylarga bir nechta model navbat bilan qo'yiladi
 const CK = ['oq', 'qora', 'osmon', 'anor', 'firuza', 'zafaron', 'qum', 'oq'];
 export class Parked {
-  constructor(lib, CarView, scene, spots, PAINTS) { this.sp = spots; this.nm = ['lochin', 'bori', 'arslon', 'chavandoz', 'safar', 'furgon']; this.pn = Object.keys(PAINTS); this.v = []; for (let t = 0; t < 6; t++) for (let i = 0; i < 2; i++) { const v = new CarView(lib, this.nm[t], scene, { paint: 'oq', acc: 'zafaron', rim: 'kumush', liv: 0, num: 0 }); v.visible = false; this.v.push({ v, t, s: null, st: { m: new T.Matrix4(), noIn: 1, dust: .12 } }); } this.tm = 0; this.q = new T.Quaternion(); this.e = new T.Euler(); }
-  update(cam) { const c = cam.position; if ((this.tm++ & 15) === 0) { for (const s of this.sp) s.d = Math.hypot(s.x - c.x, s.y - c.y, s.z - c.z); for (let t = 0; t < 6; t++) { const L = this.sp.filter(s => s.k === t && s.d < 210).sort((a, b) => a.d - b.d).slice(0, 2), V = this.v.filter(v => v.t === t); for (const v of V) if (v.s && !L.includes(v.s)) { v.s.on = 0; v.s = null; v.v.visible = false; } for (const s of L) { if (s.on) continue; const v = V.find(v => !v.s); if (!v) break; v.s = s; s.on = 1; v.v.set({ paint: this.pn[s.c % this.pn.length], liv: s.sh ? 1 : 0, num: s.sh ? 10 + s.c : 0, rim: s.sh ? 'oltin' : 'kumush' }); v.st.m.makeRotationY(s.a).setPosition(s.x, s.y, s.z); v.st.dust = s.sh ? 0 : .16; v.st.gm = v.st.m; v.v.visible = true; } } } for (const v of this.v) if (v.s) v.v.update(v.st, c); }
+  constructor(lib, scene, spots, PAINTS) { this.lib = lib; this.scene = scene; this.sp = spots; this.nm = ['svj', 'm4', 'brabus', 'mie', 'cobalt', 'vaz', 'ghost', 'r8'].filter(n => MODEL[n]).slice(0, 6); this.pn = Object.keys(PAINTS); this.v = []; this.L = []; this.tm = 0; }
+  bosh(v) { v.s.on = 0; v.s = null; v.v.visible = false; }
+  // faqat yuklangan modellar qo'yiladi. Ular kam bo'lsa, har biridan ko'proq turadi: joylar bo'sh qolmaydi
+  update(cam) {
+    const c = cam.position; if ((this.tm++ & 15) === 0) {
+      const L = this.nm.filter(n => this.lib.m[n]); if (L.length !== this.L.length) { this.L = L; for (const v of this.v) if (v.s) this.bosh(v); } const K = L.length, n = Math.min(4, Math.ceil(12 / K)); for (const s of this.sp) s.d = Math.hypot(s.x - c.x, s.y - c.y, s.z - c.z); let yangi = 1;
+      for (let t = 0; t < K; t++) { const J = this.sp.filter(s => s.k % K === t && s.d < 210).sort((a, b) => a.d - b.d).slice(0, n), V = this.v.filter(v => v.n === L[t]); for (const v of V) if (v.s && !J.includes(v.s)) this.bosh(v);
+        for (const s of J) { if (s.on) continue; let v = V.find(v => !v.s); if (!v) { if (V.length >= n || !yangi) continue; yangi = 0; /* bir kadrda bittadan yasaladi */ v = { v: new MeshView(this.lib, L[t], this.scene, { paint: 'oq', acc: 'zafaron', rim: 'kumush', liv: 0, num: 0 }), n: L[t], s: null, st: { m: new T.Matrix4(), noIn: 1, dust: .12 } }; this.v.push(v); V.push(v); } v.s = s; s.on = 1; v.v.set({ paint: this.pn[s.c % this.pn.length], liv: s.sh ? 1 : 0, num: s.sh ? 10 + s.c : 0, rim: s.sh ? 'oltin' : 'kumush' }); v.st.m.makeRotationY(s.a).setPosition(s.x, s.y, s.z); v.st.dust = s.sh ? 0 : .16; v.st.gm = v.st.m; v.v.visible = true; } } }
+    for (const v of this.v) if (v.s) v.v.update(v.st, c); }
 }

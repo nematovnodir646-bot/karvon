@@ -4,7 +4,7 @@ const g1 = d => Object.values(d.ev).filter(v => v.p === 1).length, zn = (d, k) =
 export const YUTUQ = [
   ['poyga1', 'bayroq', 'Birinchi qadam', 'Bitta poygani yakunlang', (g, d) => Object.values(d.ev).filter(v => v.s).length, 1],
   ['galaba1', 'yulduz', 'Birinchi g‘alaba', 'Bitta poygada birinchi bo‘ling', (g, d) => g1(d), 1],
-  ['galaba6', 'yulduz', 'Chavandoz', 'Oltita turli poygada birinchi bo‘ling', (g, d) => g1(d), 6],
+  ['galaba6', 'yulduz', 'Poygachi', 'Oltita turli poygada birinchi bo‘ling', (g, d) => g1(d), 6],
   ['galaba12', 'yulduz', 'Vodiy sultoni', 'Hamma poygada birinchi bo‘ling', (g, d) => g1(d), () => EV.length],
   ['usta', 'bayroq', 'Ustalar ustasi', 'Raqiblar «Usta» darajasida turganda g‘olib bo‘ling', (g, d) => d.st?.usta ?? 0, 1],
   ['ipak', 'sprint', 'Ipak yo‘li yo‘lchisi', '28 kilometrlik marafonni yakunlang', (g, d) => d.ev.ipak?.s ? 1 : 0, 1],

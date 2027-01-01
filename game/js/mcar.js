@@ -1,4 +1,4 @@
-// Model mashinalar: tayyor 3D modellar (kuzov, salon, g'ildirak, osma, dvigatel). Ko'rinishi CarView bilan bir xil interfeysda
+// Model mashinalar: tayyor 3D modellar (kuzov, salon, g'ildirak, osma, dvigatel). Hamma mashinaning ko'rinishi shu yerda
 import { T, U, Q, mat, pick, BLEND, dataTex, imgTex } from './gfx.js'; import { G_ALL } from './terrain.js'; import { nafas, image } from './data.js'; import { cast } from './shadows.js'; import { VS, FSP, FSW, FSA, VSA, TAG, FSL, SPEC, PAINTS, ACC, RIMC, quad, plane, kengroq, taq, COM } from './car.js'; import { Qollar } from './qol.js';
 import { VSM, VSMD, FSK, FSO, FSG, FSI, VSE, FSE } from './mshader.js'; import { Burchak } from './osma.js'; import { MODEL, CHIQ, ogish, rulBurchak } from './mspec.js';
 const V3 = (...a) => new T.Vector3(...a), V4 = (...a) => new T.Vector4(...a), v = x => ({ value: x });

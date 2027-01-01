@@ -9,7 +9,7 @@ Kerak bo‘ladigan narsalar: Python 3.11 yoki yangiroq, `numpy`, `scipy`, `numba
 | `world1.py`, `world2.py`, `world3.py`, `roadlib.py` | Vodiy relyefi, daryo, shaharlar, yo‘llar tarmog‘i va yo‘l grafi |
 | `daraxt.py`, `barg.py`, `ormon.py` | Daraxt modellari, barg atlasi, o‘rmonlarning joylashuvi |
 | `textures.py` | Poly Haven skanlarini o‘yin teksturasiga aylantirish |
-| `cars.py`, `carlib.py`, `carparts.py`, `kuzov2.py` | Karvonning o‘z mashinalari: Lochin, Bo‘ri, Arslon, Chavandoz, Safar, Furgon |
+| `cars.py`, `carlib.py`, `carparts.py`, `kuzov2.py` | O‘yindan olib tashlangan oltita mashinani yasagan skriptlar. `carlib.py` va `carparts.py` qismlaridan boshqa skriptlar ham foydalanadi |
 | `mash/`, `mash8/`, `mash9/` | Tayyor 3D modelni o‘yin formatiga o‘tkazish: tasnif, yengillashtirish, salon, motor, osma, qadoqlash |
 | `tyun/` | Tyuning qismlari: qanotlar, bamperlar, disklar |
 | `qol/` | Haydovchi qo‘llari: qo‘lqop, yeng, rul burilganda qo‘l harakati |

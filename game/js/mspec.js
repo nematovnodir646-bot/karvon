@@ -59,14 +59,14 @@ export const MODEL = {
 for (const k of YOQ) delete MODEL[k];
 export const MNOM = Object.keys(MODEL);
 // g'ildirakni arka labi bilan baravar qilish: tashqariga siljish, m [old, orqa] (arka labi bilan shina yonboshi orasidagi o'lchangan masofa bo'yicha)
-export const CHIQ = { m4: [.022, .020], svj: [.040, .046], t4: [.015, .015], chiron: [.017, .029], lochin: [.021, .027], bori: [.033, .041], arslon: [.017, .017], chavandoz: [.016, .029], safar: [.011, .017], furgon: [.011, .019], r8: [0, 0], m3: [0, 0], agera: [0, 0], mistral: [0, 0], laf: [0, 0], genesis: [0, 0], amg: [0, 0], mie: [0, 0], brabus: [0, 0], ghost: [0, 0], f2: [0, 0], vaz: [0, 0], cobalt: [0, 0], han: [0, 0], cla: [0, 0], cls: [0, 0], u9: [0, 0], rennsport: [0, 0], huayra: [0, 0], maybach: [0, 0] };
+export const CHIQ = { m4: [.022, .020], svj: [.040, .046], t4: [.015, .015], chiron: [.017, .029], r8: [0, 0], m3: [0, 0], agera: [0, 0], mistral: [0, 0], laf: [0, 0], genesis: [0, 0], amg: [0, 0], mie: [0, 0], brabus: [0, 0], ghost: [0, 0], f2: [0, 0], vaz: [0, 0], cobalt: [0, 0], han: [0, 0], cla: [0, 0], cls: [0, 0], u9: [0, 0], rennsport: [0, 0], huayra: [0, 0], maybach: [0, 0] };
 // g'ildiraklar izi (tyuning), m [old, orqa]: keng kuzov hamda balon o'rni sozlagichlari (i - old, j - orqa: -1 ichkariga, 1 tashqariga)
 export const IZ = [.040, .060]; // sozlagichning to'liq yo'li: ichkariga, tashqariga
 export const surish = tn => { const k = tn?.b === 3 ? .036 : 0, f = (x = 0) => x * IZ[x > 0 ? 1 : 0]; return [k + f(tn?.i), k + f(tn?.j)]; };
 // balon qanotdan necha metr chiqib turibdi, [old, orqa] (keng kuzov arkasi o'zi bilan kengayadi, uning ulushi kirmaydi)
 export const chiqib = tn => [tn?.i, tn?.j].map(x => Math.max(0, x ?? 0) * IZ[1]);
 // shina tepasi bilan arka labi orasidagi o'lchangan bo'shliq, m [old, orqa]: chiqib turgan balon bundan ortiq ko'tarilsa qanotni teshib chiqadi
-export const ARK = { m4: [.044, .013], svj: [.018, .029], t4: [.016, .015], chiron: [.022, .011], lochin: [.038, .038], bori: [.038, .038], arslon: [.075, .075], chavandoz: [.043, .043], safar: [.040, .039], furgon: [.044, .044], r8: [.018, .004], m3: [.009, .043], agera: [.021, .027], mistral: [.024, .038], laf: [.032, .021], genesis: [.031, .037], amg: [.010, .010], mie: [.041, .044], brabus: [.033, .030], ghost: [.023, .023], f2: [9, 9], vaz: [.063, .010], cobalt: [.068, .068], han: [.042, .060], cla: [.018, .016], cls: [.030, .030], u9: [.037, .027], rennsport: [.016, .018], huayra: [.022, .022], maybach: [.032, .034] };
+export const ARK = { m4: [.044, .013], svj: [.018, .029], t4: [.016, .015], chiron: [.022, .011], r8: [.018, .004], m3: [.009, .043], agera: [.021, .027], mistral: [.024, .038], laf: [.032, .021], genesis: [.031, .037], amg: [.010, .010], mie: [.041, .044], brabus: [.033, .030], ghost: [.023, .023], f2: [9, 9], vaz: [.063, .010], cobalt: [.068, .068], han: [.042, .060], cla: [.018, .016], cls: [.030, .030], u9: [.037, .027], rennsport: [.016, .018], huayra: [.022, .022], maybach: [.032, .034] };
 // osma siqilganda g'ildirak tepasi ichkariga og'adi (shina qanotni teshib chiqmaydi)
 export const ogish = s => s > .012 ? Math.min((s - .012) * .70, .062) : 0;
 // salondagi rul burchagi (x o'qi atrofida). s > 0 — o'ngga: haydovchi ko'zi bilan rulning tepasi o'ngga (+z) ketadi, chapga burilganda — chapga

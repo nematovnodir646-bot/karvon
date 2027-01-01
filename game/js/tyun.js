@@ -2,8 +2,7 @@
 // tn: { m motor, u uzatma, o osma, s shina, t tormoz, v vazn, q qanot, b bamper, d disk, p qism pardozi, n neon | h balandlik, k qattiqlik, r uzatma nisbati, a qanot burchagi, c g'ildirak og'ishi, i old balonlar o'rni, j orqa balonlar o'rni (-1..1 yoki 0..1) }
 import { CARS, Car } from './phys.js'; import { surish, chiqib, IZ, ARK } from './mspec.js';
 const cl = (v, a, b) => v < a ? a : v > b ? b : v, G = 9.81, PI = Math.PI;
-const TURBO = new Set(['t4', 'd6']); // o'z mashinalarimizdan turbinalilari
-export const turbo = c => c.x ? !!c.x.tb : TURBO.has(c.snd);
+export const turbo = c => !!c.x?.tb;
 const gt3 = c => c.cls === 'GT3' || c.cls === 'R', /* R: faqat trek uchun yasalgan mashina */ oddiy = c => c.cls === 'D', f2 = c => c.cls === 'F2', poyga = c => gt3(c) || f2(c), ev = c => !!c.x?.ev; const NM = new Map(Object.entries(CARS).map(([k, c]) => [c, k])); // jadvaldagi yozuv -> mashina kaliti
 // ---- bo'limlar: [kalit, nomi, qisqa izoh]. Mexanika va ko'rinish
 export const BOLIM = [['z', 'To‘plam'], ['m', 'Motor'], ['u', 'Uzatma'], ['o', 'Osma'], ['s', 'Shina'], ['t', 'Tormoz'], ['v', 'Vazn'], ['q', 'Qanot'], ['b', 'Bamper'], ['d', 'Disk'], ['i', 'Balon o‘rni'], ['n', 'Neon']];

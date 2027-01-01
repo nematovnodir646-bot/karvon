@@ -1,6 +1,6 @@
 # Mualliflar va litsenziyalar
 
-Karvon notijoriy o‘yin. Xarita, binolar, naqshlar, musiqa, ovozlar, osma va motorlar hamda oltita mashina (Lochin, Bo‘ri, Arslon, Chavandoz, Safar, Furgon) shu o‘yin uchun yaratilgan. Ularga alohida ochiq litsenziya berilmagan.
+Karvon notijoriy o‘yin. Xarita, binolar, naqshlar, musiqa, ovozlar, osma va motorlar shu o‘yin uchun yaratilgan. Ularga alohida ochiq litsenziya berilmagan.
 
 Audi, BMW, Brabus, Bugatti, Dallara, Ferrari, Lamborghini, Mercedes-AMG, Porsche va Rolls-Royce nomlari o‘z egalariniki. O‘yin bu kompaniyalarga aloqador emas.
 
