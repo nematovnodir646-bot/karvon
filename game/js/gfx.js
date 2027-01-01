@@ -72,5 +72,5 @@ export const TIER = [
   { n: 'Ultra', scale: 1, sh: 2048, taps: 11, K: 2.1, grass: 1.7, gR: 125, tree0: 72, tree1: 215, far: 1.15, cloud: 2048, csteps: 60, ao: 1, ssr: 1, mb: 12, env: 1, detail: 1, aniso: 8, casc: 4 }];
 export const Q = { ...TIER[2], i: 2, y: 0 };
 // yuk pog'onasi (y): 0 — to'liq. Har pog'onada uzoq daraxt, o't va ekranga chiqadigan nuqta biroz kamayadi; rang, yorug'lik, soya va yaqin narsalarga tegilmaydi
-const YK = [1, .86, .74, .62];
+const YK = [1, .86, .74, .62, .5];
 export function setTier(i, y = 0) { Object.assign(Q, TIER[i], { i, y }); const k = YK[y], h = (1 + k) / 2; Q.tree0 *= k; Q.tree1 *= k; Q.gR *= k; Q.far *= h; Q.K *= h; }

@@ -70,7 +70,7 @@ export class Pace {
       else if (q.up) { if (sek || tor || ms > Math.max(goal, q.ms) * 1.035) { this.wait = Math.min(150, this.wait * 2.2); this.yoz('orqaga', ms); this.go(q.s); return; } this.wait = Math.max(14, this.wait * .8); }
       else if (yut < (q.y !== Q.y ? .03 : .05) && sek) { // piksellar aybdor emas: tiniqlik joyiga qaytadi
         const tekis = jt < 5.5 && Math.abs(ms / G60 - Math.round(ms / G60)) < .09 && c < ms * .5 && !band && !(this.gpu > ms * .5); if (q.y !== Q.y && q.i === Q.i) { this.ny = 40 * this.ky; this.ky = Math.min(8, this.ky * 2); if (tekis) this.cap = ms; this.yoz(tekis ? 'ekran chegarasi' : 'yuk foydasiz', ms); this.yuk(q.y, q.s); if (!tekis) this.pas(ms); return; } if (q.i !== Q.i) { this.nt = 90 * this.kt; this.kt = Math.min(8, this.kt * 2); this.yoz('daraja foydasiz', ms); if (tekis) this.cap = ms; this.tier(q.i, q.s); if (q.y !== Q.y) this.yuk(q.y, q.s); return; }
-        this.nf = 25 * this.kf; this.kf = Math.min(12, this.kf * 2); if (tekis) { this.cap = ms; this.yoz('ekran chegarasi', ms); this.go(q.s); return; } this.yoz('foydasiz', ms); G.scale = q.s; if (!this.pas(ms)) this.go(q.s); return; } else if (yut >= .05) { if (q.i !== Q.i) this.kt = 1; else if (q.y !== Q.y) this.ky = 1; else this.kf = 1; }
+        this.nf = 60 * this.kf; this.kf = Math.min(12, this.kf * 2); if (tekis) { this.cap = ms; this.yoz('ekran chegarasi', ms); this.go(q.s); return; } this.yoz('foydasiz', ms); G.scale = q.s; if (!this.pas(ms)) this.go(q.s); return; } else if (yut >= .05) { if (q.i !== Q.i) this.kt = 1; else if (q.y !== Q.y) this.ky = 1; else this.kf = 1; }
     }
     if (sek) { this.good = 0; this.bad++; if (this.bad >= (ms > goal * 1.5 ? 1 : 2)) { this.bad = 0; this.pas(ms); } return; }
     if (tor) { this.good = 0; this.bad++; if (this.bad >= 3) { this.bad = 0; if (this.pas(Math.max(ms, this.ox)) && this.chk) this.chk.jt = jt; } return; }
@@ -81,7 +81,7 @@ export class Pace {
   }
   // sekin: avval ekranga chiqadigan nuqta va uzoq narsalar bir pog'ona, keyin ichki o'lcham (chegarasigacha), yana pog'ona, oxirida daraja
   pas(ms, og) {
-    const G = this.G, L = G.lim(), goal = this.cap || G60, au = this.auto(), s = G.scale, old = { ms, s, i: Q.i, y: Q.y, gv: this.gpu || this.ox }, ym = au ? 2 : 3, yq = () => { this.yoz('yengil', ms); this.yuk(Q.y + 1); this.chk = old; return true; }, f = Math.sqrt(cl(goal * .9 / Math.max(this.gpu > goal ? this.gpu : ms, 1), .3, 1));
+    const G = this.G, L = G.lim(), goal = this.cap || G60, au = this.auto(), s = G.scale, old = { ms, s, i: Q.i, y: Q.y, gv: this.gpu || this.ox }, ym = au ? 2 : 4, yq = () => { this.yoz('yengil', ms); this.yuk(Q.y + 1); this.chk = old; return true; }, f = Math.sqrt(cl(goal * .9 / Math.max(this.gpu > goal ? this.gpu : ms, 1), .3, 1));
     if (!this.ny && (Q.y < 1 || Q.y < 2 && G.k * .86 > s * G.k * 1.1)) return yq();
     if (!this.nf && s > L.lo + .004) { const n = Math.max(L.lo, s * cl(f, og ? .6 : .72, .93)); this.yoz('pastroq', ms); this.go(n); this.chk = old; return true; }
     if (!this.ny && Q.y < ym) return yq();

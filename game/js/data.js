@@ -42,6 +42,10 @@ export async function unpack(url) {
   return out;
 }
 export const N = 2048, C = 4, HALF = 4096;
+// daraxt tojining 16 balandlik qatlamidagi radiusi (veg.png modeli bo'yicha)
+export const tojlar = m => m.meta.models.map(md => { const [vo, vc] = md.l[0], B = Array.from({ length: 16 }, () => []); for (let i = vo; i < vo + vc; i++) B[Math.max(0, Math.min(15, (m.p[i * 4 + 1] / 32767 * md.s / md.h * 16) | 0))].push(Math.hypot(m.p[i * 4], m.p[i * 4 + 2]) / 32767 * md.s); return { h: md.h, r: B.map(b => { b.sort((p, q) => p - q); return b.length ? b[(b.length * .95) | 0] : 0; }) }; });
+// toj yo'l ustidagi bo'shliqqa (3,4 m gacha) necha metr kirib turibdi. Ko'prik tagida o'sgan daraxt taxtani teshib chiqsa ham shu yerda bilinadi
+export function tojYolda(W, T, x, z, y, s) { let pen = -9, kop = 0, sh = 0; for (const yh of [undefined, y + 1]) { const o = W.road(x, z, yh, {}); if (o.r < 0 || o.e > 9 * s) continue; const br = W.rf[o.a] & 1, d = o.y + o.s * o.bk, c = W.R[o.r].c; for (let q = 0; q < 16; q++) { const a = y + T.h * s * q / 16, b = a + T.h * s / 16; if (b < d + (br ? -.9 : .4) || a > d + 3.4 || !T.r[q]) continue; const k = T.r[q] * s - o.e; if (k > pen) { pen = k; kop = br; sh = c === 3 || c === 4; } } } return pen > (kop ? .1 : sh ? 1.4 : .8); } // shahar ko'chasida qator daraxtlar piyodalar yo'lagida turadi: chegara kengroq
 const cl = (v, a, b) => v < a ? a : v > b ? b : v;
 export const ss = (a, b, x) => { const t = cl((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 export class World {
