@@ -1,7 +1,8 @@
 # Bamper to'plamlari: old lab / splitter, yon etak, orqa lab / diffuzor, kanardlar, arka kengaytirgichlari. Faqat z >= 0 yarmi
 from xarita import *
 def ol(a, s): return gf(np.asarray(a, 'f8'), s, mode='nearest')
-SIL = dict(laf=5, ghost=6, brabus=6) # old lab chizig'i qo'shimcha silliqlanadigan mashinalar
+SIL = dict(laf=5, ghost=6, brabus=6, maybach=6, han=4, vaz=9) # old lab chizig'i qo'shimcha silliqlanadigan mashinalar
+UZIQ = dict(rennsport=(70, 70)) # arkasi uzuq mashinalar: kengaytirgich boshlanadigan burchak [old, orqa], gradus
 SIM = dict(laf=(.74,)) # splitter tayanch simlarining |z| o'rni (qolganida .235 va .50)
 class Chiziq: # tana bo'ylab yuradigan chiziq: C(s) = (x,z), n(s) tashqi normal, yb(s) kuzovning pastki cheti, yuz(y) -> shu balandlikdagi yuzaning C dan chuqurligi
     def __init__(s, p, joy, n=41, band=.085, tek=0., chet=.012):
@@ -22,7 +23,7 @@ def lab_kes(c, h, f, d=.13, tag=.012, past=.0): # yuzaga yopishgan lab: h baland
     yb = c.yb - past; h = np.broadcast_to(h, yb.shape); f = np.broadcast_to(f, yb.shape); ut = ol(np.minimum(tolda(c.yuz(yb + h - .002), -.03, -.035), .02), max(1.5, c.sil)) + .0035; k = lambda *a: np.stack([np.broadcast_to(q, yb.shape) for q in a], 1); um = np.maximum(ut * .4, .001) + .004
     U = k(ut - .022, ut - .001, ut + .0022, lerp(ut, um, .55) + .0035 + .06 * f, um + .16 * f, um + .42 * f, f - .004, f, f - .0015, -.045, -d, -d, -.05); Y = k(yb + h - .003, yb + h, yb + h - .0035, yb + h * .66, yb + h * .36, yb + h * .16, yb - .001, yb - .0055, yb - tag, yb - tag, yb - .004, yb + .006, yb + h * .4); return U, Y
 TQ = dict(m4=[(0, .399, .262)], bori=[(.556, .759, .408)], chavandoz=[(0, .72, .312)], furgon=[(0, .72, .342)], ghost=[(.385, .60, .290)]) # tutun quvuri (yoki to'sin) ostki cheti: z0, z1, y
-TOLIQ = ('m4', 'lochin', 'bori', 'arslon', 'chavandoz', 'safar', 'furgon', 'brabus', 'ghost') # to'liq diffuzor qo'yiladiganlar; qolganida zavod diffuzori qoladi va unga qanotchalar qo'shiladi
+TOLIQ = ('m4', 'lochin', 'bori', 'arslon', 'chavandoz', 'safar', 'furgon', 'brabus', 'ghost', 'vaz', 'cobalt', 'han', 'maybach') # to'liq diffuzor qo'yiladiganlar; qolganida zavod diffuzori qoladi va unga qanotchalar qo'shiladi
 def orqa_chiziq(p, n=41, chet=.012): # orqa bamper bo'ylab toza chiziq: rejada qavariq qobiq, balandlikda silliq
     from scipy.spatial import ConvexHull
     c = Chiziq(p, 'orqa', n, chet=chet); q = p.orqa; yb, E0, j = p.past(q); xa, X = p.oxir(q); e = int(np.argmax(X * q['yon'] < xa * q['yon'])); yt = np.quantile(yb[:e], .8) + .03; k = (p.Y > yt) & (p.Y < yt + .15); E = np.nanmax(np.where(k, q['R'], np.nan), 1); th = q['th']; ok = np.isfinite(E); x = q['c'] - E * np.cos(th); z = E * np.sin(th); ok &= x < p.xo - p.ro * .6; P = np.concatenate([np.stack([x[ok], z[ok]], 1), np.stack([x[ok], -z[ok]], 1)]); H = P[ConvexHull(P).vertices]; H = np.concatenate([H, H[:1]])
@@ -81,7 +82,7 @@ def diffuzor(t, p, b): # to'liq orqa diffuzor: lab + qiya tag + qanotchalar
     fz = (.15, .40) if b == 1 else (.105, .265, .425); ext, dep = (.004, .0) if b == 1 else (.034, .016)
     for zq in tuple(fz) + (zd - .004,):
         x = np.interp(zq, zz, xr); Yq = A([np.interp(zq, zz, Yt[:, i]) for i in range(11)]); yuq = .040 * ss(L, L * .45, L * (1 - v)) if zq > zd - .01 else 0 * v; Xq = x + L * (1 - v); i0 = 2; bot = fl - dep; P = np.concatenate([np.stack([Xq[i0:], Yq[i0:] - .002 + yuq[i0:] + (np.maximum(0, Yq[-1] - Yq[i0:]) * .75 * ss(.0, .5, v[i0:]) if zq > zd - .01 else 0)], 1), [[x - ext * .35, Yq[-1] - .010], [x - ext, lerp(Yq[-1], bot, .55)], [x - ext * .75, bot + .012], [x - ext * .3 + .012, bot]], [[Xq[i0] + .05, fl - .001 - dep * .3]]]); r = np.zeros(len(P)); r[-4:-1] = .02, .016, .01; t.q(plita(yumaloq(P, r, 4), [0, 0, zq], [1, 0, 0], [0, 1, 0], .0065 if zq < zd - .01 else .008, .0015), 1, 30)
-FZ = dict(svj=(.13, .36, .60), t4=(.09, .25, .66), chiron=(.31, .47, .64), r8=(.17, .34, .50), m3=(.15, .32), agera=(.20, .37, .54), mistral=(.38, .53, .68), laf=(.22, .34, .47), genesis=(.12, .33, .55), amg=(.10, .24, .42), mie=(.10, .34, .47))
+FZ = dict(svj=(.13, .36, .60), t4=(.09, .25, .66), chiron=(.31, .47, .64), r8=(.17, .34, .50), m3=(.15, .32), agera=(.20, .37, .54), mistral=(.38, .53, .68), laf=(.22, .34, .47), genesis=(.12, .33, .55), amg=(.10, .24, .42), mie=(.10, .34, .47), cla=(.14, .34), cls=(.16, .36), u9=(.12, .30, .52), rennsport=(.17, .36), huayra=(.14, .31, .48))
 def qanotcha(t, p, b): # zavod diffuzori ostiga qo'shiladigan akula qanotchalari
     m = p.m; k = Kuz(m); zs = FZ[m.n]
     for zq in zs if b > 1 else zs[-2:]:
@@ -95,9 +96,12 @@ def kengaytir(t, p, iz=.036, wf=.088): # boltli arka kengaytirgichlari
     for a in (0, 1):
         q = arka_chet(p, a); ph, r0, zr = q['ph'], ol(md(q['r0'], 7, mode='nearest'), 1.6), q['zr']; ys = q['yc'] + (r0 + .03) * np.sin(ph); yq = float(np.interp(0, [0, 1], [0, 1])) ; past = p.ymin + .035 if p.ymin > .06 else .085; yon = Chiziq(p, 'yon', 21); past = max(past, float(np.median(yon.yb)) + .012)
         k = q['bor'] & (ys > past); i = np.nonzero(k)[0]; mid = len(ph) // 2; i0 = mid
-        while i0 > 0 and k[i0 - 1]: i0 -= 1
+        uz = np.zeros(len(ph), bool) # arka cheti uzilgan joy (shamollatish tirqishi): kengaytirgich shu yerda tugaydi
+        if m.n in UZIQ: rq = md(q['r0'], 3, mode='nearest'); zq_ = md(np.where(np.isfinite(zr), zr, 0), 3, mode='nearest'); uz[1:] = (np.abs(np.diff(rq)) > .010) | (np.abs(np.diff(zq_)) > .045)
+        mid = int(np.argmin(np.abs(ph - np.radians(UZIQ.get(m.n, (90, 90))[a])))) if m.n in UZIQ else mid; i0 = mid
+        while i0 > 0 and k[i0 - 1] and not uz[i0]: i0 -= 1
         i1 = mid
-        while i1 < len(ph) - 1 and k[i1 + 1]: i1 += 1
+        while i1 < len(ph) - 1 and k[i1 + 1] and not uz[i1 + 1]: i1 += 1
         f = np.linspace(ph[i0], ph[i1], 49); R0 = np.interp(f, ph, r0); g = np.where(np.isfinite(q['Z']), q['Z'], 0) > (zr - .060)[:, None]; g |= q['rr'][None] < (r0 + .012)[:, None]; kw = np.array([q['rr'][np.argmin(b) - 1] if not b.all() else q['rr'][-1] for b in g]) - r0 - .010; kw = np.interp(f, ph, ol(mn(np.minimum(kw, wf), 5, mode='nearest'), 2.)); kw = np.minimum(np.maximum(kw, .030), max(.048, float(np.quantile(kw, .12)))); zt = m.zt[a] + iz + .012; e = np.stack([np.cos(f), np.sin(f)], 1); un = np.linspace(0, 1, 49); uch = np.minimum(ss(0, .10, un), ss(0, .10, 1 - un)); W_ = np.minimum(wf * (.62 + .38 * uch), kw); b1, b2 = W_ * .23, W_ * .43; P0 = lambda r: np.stack([q['xc'] + r * e[:, 0], q['yc'] + r * e[:, 1]], 1)
         def zb(r): P = P0(r); z = 1.9 - m.ot(np.column_stack([P, np.full(49, 1.9)]), [0, 0, -1], ('kuzov',)); z = np.where(np.isfinite(z) & (z > .3), z, np.nan); g = np.isfinite(z); z = np.interp(np.arange(49), np.nonzero(g)[0], z[g]); return ol(mx(md(z, 5, mode='nearest'), 3, mode='nearest'), 1.2)
         z1, z2, z3 = zb(R0 + W_), zb(R0 + W_ - b1), zb(R0 + W_ - b2); ze = np.minimum(zb(R0 + .014), zt); zo = np.maximum(zt - .012 * (1 - uch), np.maximum(z2, z3) + .012); S = []

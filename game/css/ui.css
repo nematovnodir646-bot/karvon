@@ -18,7 +18,7 @@ h1, h2, h3, p, ul, ol { margin: 0; padding: 0; list-style: none }
 
 /* ---------- yuklanish ---------- */
 #yuk { position: fixed; inset: 0; z-index: 50; background: #10242b url(../img/bosh.jpg) 60% center/cover no-repeat; display: flex; flex-direction: column; justify-content: flex-end; padding: clamp(20px, 5vw, 84px); color: var(--qogoz); transition: opacity .7s }
-#yuk::before { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(9, 24, 30, .92), rgba(9, 24, 30, .30) 62%, rgba(9, 24, 30, .12)) }
+#yuk::before { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(9, 24, 30, .88), rgba(9, 24, 30, .42) 12%, rgba(9, 24, 30, 0) 30%), linear-gradient(18deg, rgba(9, 24, 30, .90) 8%, rgba(9, 24, 30, .72) 27%, rgba(9, 24, 30, .20) 44%, rgba(9, 24, 30, 0) 58%) }
 #yuk > * { position: relative }
 #yuk.off { opacity: 0; pointer-events: none }
 .bosh-nom { font-weight: 900; font-size: clamp(50px, 9.6vw, 176px); line-height: .92; letter-spacing: -.035em; margin-left: -.03em; color: var(--qogoz) }

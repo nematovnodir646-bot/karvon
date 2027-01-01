@@ -29,7 +29,7 @@ for g in (0, 1, 2, 3, 4, 5):
     k = (c.g == g) & (c.c >= 0) & (c.c != 99)
     if k.any(): G[g] = weld(s.P[k], s.N[k], c.c[k])
 RB = Ray(np.ascontiguousarray(s.P[(c.c != 99) & (c.g == 0)], 'f4')); lat = [x for (t, cls, cell, e_) in c.lat for x in gridsurf(t, cell, cls, 6 if e_ is True else e_)]; del s
-PRE = dict(m4=1.2e-4, svj=1.5e-4, t4=2e-4, chiron=1.5e-4, r8=1.5e-4, m3=1.2e-4, agera=1.5e-4).get(car, 1.5e-4)
+PRE = dict(m4=1.2e-4, svj=1.5e-4, t4=2e-4, chiron=1.5e-4, r8=1.5e-4, m3=1.2e-4, agera=1.5e-4, huayra=6e-5, vaz=6e-5).get(car, 1.5e-4)
 for g in G: V, N, C, I = G[g]; n0 = len(I); G[g] = simp(V, N, C, I, PRE if g in (0, 1) else 3e-4, wn=.03); log('guruh', g, n0, '->', len(G[g][3]))
 if lat: G[0] = join([G[0], *lat])
 np.savez(D + f'pre_{car}.npz', **{f'{g}_{q}': x for g, t in G.items() for q, x in zip('VNCI', t)}); log('tayyor')

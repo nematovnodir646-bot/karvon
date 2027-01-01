@@ -13,7 +13,10 @@ NM = dict(
     mie={63: 'rim', 64: 'tyre', 65: 'cf', 69: 'cf', 70: 'gb', 71: 'ac', 59: 'cal', 60: 'nut', 61: 'nut', 62: 'nut', 67: 'nut', 68: 'nut'},
     genesis={46: 'rim', 21: 'gb', 51: 'tyre', 23: 'disk', 24: 'cal'},
     brabus={145: 'cf', 146: 'rim', 147: 'ac', 148: 'tyre', 150: 'disk', 151: 'disk'})
+from gild9 import WX9, W89, RC9, OWN9, DISK9, YUZ9, src9, xom9
+WX.update(WX9)
 def src8(car, ax, s=None):
+    if car in WX9: return src9(car, ax, xom9(car))
     s = norm8(car) if s is None else s; nm = NM[car]; k = np.isin(s.M, list(nm)); 
     if car == 'ghost': k &= s.om('rrghost_wheel_c*', 'Object_4*', 'amdb11*') & ~s.om('rrghost_wheel_c.004')
     x = WX[car] * (1 if ax == 0 else -1); w = yon(s, k, x); L = sorted(set(nm.values())); t = w.sel(np.isin(w.M, [i for i, n in nm.items() if n == 'tyre'])); c = markaz(t); w.P = (w.P - c.astype('f4')); M = np.zeros(len(w.P), 'i4')
@@ -32,13 +35,14 @@ W8 = dict(
 RC = dict( # bo'lak nomi -> sinf (yo'q bo'lsa tashlanadi)
     mistral=dict(rim='RA', gb='RB', cr='CR', nut='AL'), amg=dict(rim='RA'), ghost=dict(rim='RA', gb='RB'), f2=dict(rim='RA', nut='S1'), laf=dict(rim='RA', belgi='EO'),
     mie=dict(rim='RA', cf='CF', gb='GB', ac='IL', cap='GB', nut='AL'), genesis=dict(rim='RA', gb='GB'), brabus=dict(rim='RA', cf='CF', ac='S1'))
+W8.update(W89); RC.update(RC9)
 NM['mie'] = {63: 'rim', 64: 'tyre', 65: 'cf', 69: 'cf', 61: 'cf', 70: 'gb', 71: 'ac', 60: 'cap', 62: 'cap', 67: 'bolt', 68: 'cf', 59: 'cal'}
 def yig8(car, ax):
     from yasa import lathe, cyl, Qur, silliq, uni; from gildirak import komp, support; from mz import tashqariga; from scipy.spatial import cKDTree
-    w = W8[car][ax]; s = src8(car, ax, norm8(car, xom=True)); nm = np.array(s.mats)[s.M]; rc = RC[car]; r1, r0 = w['d']; tag = lambda *a: print(car, ax, *a)
+    w = W8[car][ax]; s = src8(car, ax, None if car in WX9 else norm8(car, xom=True)); nm = np.array(s.mats)[s.M]; rc = RC[car]; r1, r0 = w['d']; tag = lambda *a: print(car, ax, *a)
     if car == 'mie': # boltlar: faqat markazdagilari; teshikli disk o'rniga o'zimizniki
         l = komp(s.P); k = nm == 'bolt'; rm = np.hypot(s.P[..., 0], s.P[..., 1]).max(1); u = np.unique(l[k]); mx = {i: rm[l == i].max() for i in u}; nm = nm.astype('U8'); nm[k & np.array([mx.get(i, 9) < .13 for i in l])] = 'nut'
-    k = np.isin(nm, list(rc)) & (np.hypot(s.P[..., 0], s.P[..., 1]).max(1) < w['R'] * 1.02); rim = s.sel(k); Cr = np.array([K[rc[n]] for n in nm[k]]); r = np.hypot(rim.P[..., 0], rim.P[..., 1]); main = np.isin(Cr, [K['RA'], K['RB']]); f = w['rr'] / np.quantile(r[main], .9995); q = rim.P[main & (r.max(1) > .15)]; z0, z1 = np.quantile(q[..., 2], .0005), np.quantile(q[..., 2], .9995); hw = w['w'] / 2 * .90; fz = 2 * hw / (z1 - z0); zc = (z0 + z1) / 2; rim.lin(np.diag([f, f, fz]), (0, 0, -zc * fz))
+    k = np.isin(nm, list(rc)) & (np.hypot(s.P[..., 0], s.P[..., 1]).max(1) < w['R'] * 1.02); rim = s.sel(k); Cr = np.array([K[rc[n]] for n in nm[k]]); r = np.hypot(rim.P[..., 0], rim.P[..., 1]); main = np.isin(Cr, [K['RA'], K['RB']]); f = w['rr'] / np.quantile(r[main], .9995); q = rim.P[main & (r.max(1) > .15)]; z0, z1 = np.quantile(q[..., 2], .0005), np.quantile(q[..., 2], .9995); hw = w['w'] / 2 * .90; fz = 2 * hw / (z1 - z0); zc = (z0 + z1) / 2; fz, zs_ = (f, hw - z1 * f) if car in YUZ9 else (fz, -zc * fz); rim.lin(np.diag([f, f, fz]), (0, 0, zs_))
     p = rim.P[np.isin(Cr, [K['RA'], K['CF']] if car == 'mie' else [K['RA']])].reshape(-1, 3); rp = np.hypot(p[:, 0], p[:, 1]); k = (rp > r1 * .62) & (rp < min(r1 * 1.08, w['rr'] - .035)) & (p[:, 2] > -.02); zs = float(np.quantile(p[k, 2], .002)) if k.any() else .09; g_ = np.stack(np.meshgrid(np.linspace(.004, .072, 9), np.linspace(0, 2 * np.pi, 48, endpoint=False), indexing='ij'), -1).reshape(-1, 2); i, tt, _, _ = Ray(np.ascontiguousarray(rim.P)).hit(np.stack([g_[:, 0] * np.cos(g_[:, 1]), g_[:, 0] * np.sin(g_[:, 1]), np.full(len(g_), .3)], 1), np.tile([0, 0, -1.], (len(g_), 1))); zf = float(np.quantile(.3 - tt[i >= 0], .12)) if (i >= 0).any() else .09; zd = float(np.clip(min(zs - .035, zf - .040), -.055, .08)); tag('markaz yuzasi z %.3f' % zf,'kegay orqasi z %.3f disk z %.3f f %.3f fz %.3f' % (zs, zd, f, fz))
     if car == 'f2': zd = .012
     qop = None
@@ -46,6 +50,8 @@ def yig8(car, ax):
         k = np.hypot(rim.P[..., 0], rim.P[..., 1]).max(1) < .0555 * f; l = komp(rim.P); ok = np.array([k[l == i].all() for i in range(l.max() + 1)])[l]; qop = (rim.P[ok], rim.N[ok], np.where(Cr[ok] == K['RB'], K['GB'], K['CR'])); rim, Cr = rim.sel(~ok), Cr[~ok]
     fl = np.abs(rim.N - rim.N[:, :1]).max((1, 2)) < 2e-3
     if fl.mean() > .2: rim.N[fl] = silliq(rim.P, 38)[fl]
+    if car in YUZ9: # halqa: tashqi labidan ichki labigacha
+        a = w['rr']; B_ = lathe([(a * .988, hw * .985), (a * .962, hw * .90), (a * .945, hw * .66), (a * .905, hw * .42), (a * .905, -hw * .62), (a * .950, -hw * .80), (a * .962, -hw * .97), (a * .992, -hw), (a * .992, -hw * .78), (a * .955, -hw * .60), (a * .935, hw * .40), (a * .975, hw * .64), (a * .992, hw * .90), (a * .988, hw * .985)], 72); rim = Soup(np.concatenate([rim.P, B_]), np.concatenate([rim.N, silliq(B_, 35)]), None, np.zeros(len(rim.P) + len(B_), int), np.zeros(len(rim.P) + len(B_), int), [], []); Cr = np.concatenate([Cr, np.full(len(B_), K['RA'])])
     V, N, Q, I = weld(rim.P, rim.N, Cr); n0 = len(I); V, N, Q, I = simp(V, N, Q, I, 1.5e-4, wn=.03); R = Ray(np.ascontiguousarray(np.concatenate([V[I], lathe([(w['rr'] * 1.004, hw), (w['R'], hw), (w['R'], -hw), (w['rr'] * 1.004, -hw), (w['rr'] * 1.004, hw)], 48)]), 'f4')); (V, N, Q, I), tq = tashqariga(V, N, Q, I, R, nd=40); lk = (~np.isin(Q, [K['RA'], K['RB'], K['CF'], K['GB']])).astype('u1'); V, N, Q, I = simp(V, N, Q, I, 3.0e-4, wn=.02, lock=lk); n1 = len(I)
     v = visible(V, I, Ray(np.ascontiguousarray(np.concatenate([V[I], lathe([(w['rr'], -hw), (w['rr'] + .002, 0), (w['rr'], hw)], 48)]), 'f4')), nd=56); V, N, Q, I = compact(V, N, Q, I[v]); V, N, Q, I = simp(V, N, Q, I, 6.5e-4, wn=.014, lock=(1 - lk[:0]) if 0 else None); e = 7e-4; LIM = 11500
     while len(I) > LIM and e < 3e-3: V, N, Q, I = simp(V, N, Q, I, e, target=LIM - 300, wn=.03, opt=0 if e < 1.6e-3 else PERM); e *= 1.35
@@ -55,11 +61,11 @@ def yig8(car, ax):
     h, R_, rr = w['w'] / 2, w['R'], w['rr'] - .004; half = [(rr * .975, h * .80), (rr - .004, h * .86), (rr + .004, h * .905), (rr + .012, h * .955), (rr + (R_ - rr) * .42, h * 1.0), (rr + (R_ - rr) * .66, h * .995), (R_ - .020, h * .965), (R_ - .010, h * .905), (R_ - .0035, h * .82), (R_ - .0012, h * .70), (R_, h * .45), (R_, 0)]; q(lathe(half + [(a, -b) for a, b in half[-2::-1]], 72), 'TY')
     q(lathe([(.0005, -.021), (.052, -.021), (.052, zd - t * .4), (r0 + .002, zd - t * .4)][::-1], 28), 'SH'); P, Cq, _ = q.soup(); Nq = np.concatenate([silliq(p, 50) for p in q.P]); extra = weld(P, Nq, Cq); A = join([(V, N, Q, I), extra])
     # support
-    if car in ('laf', 'brabus'): ca = support(zd, r1)
+    if car in ('laf', 'brabus', *OWN9) or not (nm == 'cal').any() and car in WX9: ca = support(zd, r1)
     elif car == 'f2': # tormoz havo qobig'i (aylanmaydi)
         b = s.sel(np.isin(nm, ['bell'])); b.lin(np.diag([.985 * w['rr'] / .2451, .985 * w['rr'] / .2451, fz])); fl = np.abs(b.N - b.N[:, :1]).max((1, 2)) < 2e-3; b.N[fl] = silliq(b.P, 38)[fl]; ca = simp(*weld(b.P, b.N, np.full(len(b.P), K['CM'])), 4e-4, wn=.015)
     else:
-        b = s.sel(np.isin(nm, ['cal', 'belgi']) if car == 'mistral' else nm == 'cal'); l = komp(b.P); rq = np.hypot(b.P[..., 0], b.P[..., 1]); ok = np.array([rq[l == i].min() > .075 and rq[l == i].mean() > .12 for i in range(l.max() + 1)])[l]; b = b.sel(ok); disk = dict(mistral=.2100, amg=.1938, ghost=.2107, mie=.2430, genesis=.1756)[car]; f2 = r1 / disk; b.lin(np.diag([f2, f2, 1.])); cz = (np.quantile(b.P[..., 2], .02) + np.quantile(b.P[..., 2], .98)) / 2; hz = (np.quantile(b.P[..., 2], .98) - np.quantile(b.P[..., 2], .02)) / 2; k = min(1, .068 / hz); b.lin(np.diag([1, 1, k]), (0, 0, zd - cz * k)); Cb = np.full(len(b.P), K['CA']); fl = np.abs(b.N - b.N[:, :1]).max((1, 2)) < 2e-3
+        b = s.sel(np.isin(nm, ['cal', 'belgi']) if car == 'mistral' else nm == 'cal'); l = komp(b.P); rq = np.hypot(b.P[..., 0], b.P[..., 1]); ok = np.array([rq[l == i].min() > .075 and rq[l == i].mean() > .12 for i in range(l.max() + 1)])[l]; b = b.sel(ok); disk = DISK9[car][ax] if car in DISK9 else dict(mistral=.2100, amg=.1938, ghost=.2107, mie=.2430, genesis=.1756)[car]; f2 = r1 / disk; b.lin(np.diag([f2, f2, 1.])); cz = (np.quantile(b.P[..., 2], .02) + np.quantile(b.P[..., 2], .98)) / 2; hz = (np.quantile(b.P[..., 2], .98) - np.quantile(b.P[..., 2], .02)) / 2; k = min(1, .068 / hz); b.lin(np.diag([1, 1, k]), (0, 0, zd - cz * k)); Cb = np.full(len(b.P), K['CA']); fl = np.abs(b.N - b.N[:, :1]).max((1, 2)) < 2e-3
         if car == 'mistral': Cb[np.array(b.mats)[b.M] == 'belgi'] = K['GB']
         if fl.mean() > .2: b.N[fl] = silliq(b.P, 38)[fl]
         ca = weld(b.P, b.N, Cb); ca, _ = tashqariga(*ca, Ray(np.ascontiguousarray(ca[0][ca[3]], 'f4'))); ca = simp(*ca, 4e-4, wn=.015)
@@ -81,12 +87,12 @@ if __name__ == '__main__' and len(__import__('sys').argv) > 2 and __import__('sy
 if __name__ == '__main__':
     import sys; from PIL import Image
     for car in sys.argv[1:]:
-        s = norm8(car); im = []
+        s = None if car in WX9 else norm8(car); im = []
         for ax in (0, 1):
             w = src8(car, ax, s); r = np.hypot(w.P[..., 0], w.P[..., 1]); print(car, ax, 'markaz', w.c.round(4))
             for i, n in enumerate(w.mats):
                 q = w.M == i
                 if q.any(): print('   %-6s %6d  r %.4f..%.4f  z %.4f..%.4f' % (n, q.sum(), r[q].min(), r[q].max(), w.P[q][..., 2].min(), w.P[q][..., 2].max()))
-            pal = np.array([dict(rim=(.75, .75, .78), tyre=(.12, .12, .12), disk=(.6, .4, .4), cal=(.95, .5, .05), bell=(.3, .3, .5), nut=(.2, .7, .9), cr=(1, 1, 1), gb=(.1, .3, .2), cf=(.3, .1, .3), ac=(.9, .1, .1), belgi=(1, 1, 0), bolt=(.5, .9, .5))[n] for n in w.mats]); R = Ray(np.ascontiguousarray(w.P))
+            pal = np.array([dict(rim=(.75, .75, .78), tyre=(.12, .12, .12), disk=(.6, .4, .4), cal=(.95, .5, .05), bell=(.3, .3, .5), nut=(.2, .7, .9), cr=(1, 1, 1), gb=(.1, .3, .2), cf=(.3, .1, .3), ac=(.9, .1, .1), belgi=(1, 1, 0), bolt=(.5, .9, .5), rb=(.25, .25, .3), yulduz=(1, 1, 0))[n] for n in w.mats]); R = Ray(np.ascontiguousarray(w.P))
             nt = w.sel(w.M != w.mats.index('tyre')); R2 = Ray(np.ascontiguousarray(nt.P)); im += [shade(w, pal, (.25, .15, 1.6), (0, 0, 0), 28, 420, 420, R=R, ssaa=2), shade(nt, pal, (.95, .35, .9), (0, 0, 0), 32, 420, 420, R=R2, ssaa=2), shade(nt, pal, (.7, .35, -1.2), (0, 0, 0), 32, 420, 420, R=R2, ssaa=2)]
         Image.fromarray(np.concatenate(im, 1)).save(f'ish/shots/w8_{car}.jpg', quality=88)

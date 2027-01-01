@@ -10,7 +10,7 @@ Kerak bo‘ladigan narsalar: Python 3.11 yoki yangiroq, `numpy`, `scipy`, `numba
 | `daraxt.py`, `barg.py`, `ormon.py` | Daraxt modellari, barg atlasi, o‘rmonlarning joylashuvi |
 | `textures.py` | Poly Haven skanlarini o‘yin teksturasiga aylantirish |
 | `cars.py`, `carlib.py`, `carparts.py`, `kuzov2.py` | Karvonning o‘z mashinalari: Lochin, Bo‘ri, Arslon, Chavandoz, Safar, Furgon |
-| `mash/`, `mash8/` | Tayyor 3D modelni o‘yin formatiga o‘tkazish: tasnif, yengillashtirish, salon, motor, osma, qadoqlash |
+| `mash/`, `mash8/`, `mash9/` | Tayyor 3D modelni o‘yin formatiga o‘tkazish: tasnif, yengillashtirish, salon, motor, osma, qadoqlash |
 | `tyun/` | Tyuning qismlari: qanotlar, bamperlar, disklar |
 | `qol/` | Haydovchi qo‘llari: qo‘lqop, yeng, rul burilganda qo‘l harakati |
 | `ovoz/` | Dvigatel ovozlari (fizik model) |

@@ -4,7 +4,7 @@ import pickle, time
 from qanot import *; import bamper as bp; from xarita import Past; from km import Ray; from mz import *; import meshoptimizer as mo
 from pack import pack
 SH_, OF_ = 8e-5, -2.6
-GRK = dict(ghost=(8.6e-5, -3.0)) # poyga qanoti kuzov setkasidan orqaga chiqib ketadi
+GRK = dict(ghost=(8.6e-5, -3.0), han=(8.5e-5, -2.75), u9=(8.2e-5, -2.60), maybach=(8.7e-5, -3.0)) # poyga qanoti kuzov setkasidan orqaga chiqib ketadi
 def qoy(out, M, key, V, N, C, I, A_, SH_=SH_, OF_=OF_): # mz/qadoq.put bilan bir xil format
     B = C >> 6; C = C & 63; I = orient(V, N, I); d = np.empty(I.size, 'u4'); mo.optimize_vertex_cache(d, np.ascontiguousarray(I, 'u4').ravel(), len(d), len(V)); u, first = np.unique(d, return_index=True); o = u[np.argsort(first)]; inv = np.empty(len(V), 'i8'); inv[o] = np.arange(len(o)); d = inv[d]; V, N, C, A_, B = V[o], N[o], C[o], A_[o], B[o]; g = np.round((V - OF_) / SH_); assert g.min() >= 0 and g.max() < 65536, (key, V.min(0), V.max(0))
     out[key + '_p'] = g.astype(np.uint16).T.ravel(); out[key + '_n'] = oct16(N).T.ravel(); out[key + '_w'] = (C.astype(int) | (np.round(np.clip(A_, 0, 1) * 63).astype(int) << 6) | (B.astype(int) << 12)).astype(np.uint16); dl = np.diff(d, prepend=0); zz = np.where(dl >= 0, dl * 2, -dl * 2 - 1); out[key + '_i'] = zz.astype(np.uint16 if zz.max() < 65536 else np.uint32); M[key] = dict(v=len(V), t=len(d) // 3)

@@ -2,7 +2,7 @@
 
 Brauzerda ishlaydigan ochiq dunyo avto o‘yini. O‘zbekistondan ilhomlangan 8 kilometrlik xayoliy vodiyda yurasiz: Lojuvard eski shahri, zamonaviy Nurkent, Zumrad ko‘li, tog‘ dovoni, qum va qizil kanyon.
 
-![Karvon: ko‘l yo‘lida](rasmlar/kol.jpg)
+![Karvon: Lojuvard darvozasi oldidagi mashinalar](rasmlar/darvoza.jpg)
 
 ## Nimalar bor
 
@@ -17,6 +17,8 @@ Brauzerda ishlaydigan ochiq dunyo avto o‘yini. O‘zbekistondan ilhomlangan 8 
 | --- | --- |
 | ![Salon ko‘rinishi](rasmlar/salon.jpg) | ![Garajdagi tyuning](rasmlar/garaj.jpg) |
 | ![Eski shahar](rasmlar/shahar.jpg) | ![Yomg‘irli tun](rasmlar/tun.jpg) |
+
+![Zumrad ko‘li yo‘lida](rasmlar/kol.jpg)
 
 ## Ishga tushirish
 

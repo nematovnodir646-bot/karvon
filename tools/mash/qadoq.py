@@ -6,7 +6,7 @@ XW = (W8S[car][0][0], *[round((q[2] + q[3]) / 2, 4) for q in W8S[car]]) if N8 el
 get = lambda k: tuple(d[k + q] for q in 'VNCI') + (d[k + 'A'],) if k + 'V' in d else None
 def cat5(L): V, N, C, I = join([q[:4] for q in L]); return V, N, C, I, np.concatenate([q[4] for q in L])
 def taxta(): # tag plitasi (Chiron va TYPE 4 osti ochiq): kuzovning pastki chizig'idan 3 sm ichkarida
-    Y = dict(chiron=.135, t4=.140, m3=.085, ghost=.205, brabus=.400)[car]; Vb, _, _, Ib, _ = get('g0_'); R = Ray(np.ascontiguousarray(Vb[Ib], 'f4')); xs = np.linspace(Vb[:, 0].min() + .02, Vb[:, 0].max() - .02, 120) if car != 'brabus' else np.linspace(-.90, .90, 60); W = np.full(len(xs), .9 if car != 'brabus' else .78)
+    Y = dict(chiron=.135, t4=.140, m3=.085, ghost=.205, brabus=.400, huayra=.092)[car]; Vb, _, _, Ib, _ = get('g0_'); R = Ray(np.ascontiguousarray(Vb[Ib], 'f4')); xs = np.linspace(Vb[:, 0].min() + .02, Vb[:, 0].max() - .02, 120) if car != 'brabus' else np.linspace(-.90, .90, 60); W = np.full(len(xs), .9 if car != 'brabus' else .78)
     for y in (Y + .015, Y + .05, Y + .09, Y + .13, Y + .18):
         i, t, _, _ = R.hit(np.stack([xs, np.full(len(xs), y), np.full(len(xs), 1.6)], 1), np.tile([0, 0, -1.], (len(xs), 1))); z = np.where(i >= 0, 1.6 - t, 9); W = np.minimum(W, np.where(z < .25, .60, z) - .03)
     for wx in (XW[0], -XW[0]): W = np.where(np.abs(xs - wx) < .40, np.minimum(W, .60), W)
@@ -24,7 +24,7 @@ def astar(): # ichki qora qatlam: panellar orasidagi tirqishlardan yorug'lik o't
     for wt in ([1, 0, 0], [0, 1, 0], [0, 0, 1], [1 / 3, 1 / 3, 1 / 3], [.5, .5, 0], [0, .5, .5], [.5, 0, .5]): # yaqin nusxadan tashqariga chiqqan bo'laklar olib tashlanadi
         a = np.array(wt)[None, :, None]; p = (T * a).sum(1); q = (n * a).sum(1); q /= np.maximum(np.linalg.norm(q, axis=1, keepdims=True), 1e-9); i, t, _, _ = R0.hit(p, q); ok &= (i >= 0) & (t > .0025) & (t < .045) & ((G0[np.maximum(i, 0)] * q).sum(1) > .3)
     V, N, C, I = compact(V, N, C, I[ok]); return V, N, np.full(len(V), K['VO']), I, np.full(len(V), .02, 'f4')
-fl = [taxta()] if car in ('chiron', 't4', 'm3', 'ghost', 'brabus') else []; ich = astar(); print('astar', len(ich[3]), 'taxta', len(fl[0][3]) if fl else 0)
+fl = [taxta()] if car in ('chiron', 't4', 'm3', 'ghost', 'brabus', 'huayra') else []; ich = astar(); print('astar', len(ich[3]), 'taxta', len(fl[0][3]) if fl else 0)
 def bolak(k, box, dan, ga): # shu quti ichida to'liq yotgan bog'langan bo'lakning sinfini almashtirish
     from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components
     V, C, I = d[k + 'V'], d[k + 'C'].copy(), d[k + 'I']; u, iv = np.unique(np.round(V, 4), axis=0, return_inverse=True); iv = iv.ravel(); J = iv[I]; _, l = connected_components(coo_matrix((np.ones(len(J) * 2), (np.r_[J[:, 0], J[:, 1]], np.r_[J[:, 1], J[:, 2]])), shape=(len(u),) * 2), False); l = l[iv]; a = np.abs(V[:, 2]); ok = (V[:, 0] >= box[0]) & (V[:, 0] <= box[1]) & (V[:, 1] >= box[2]) & (V[:, 1] <= box[3]) & (a >= box[4]) & (a <= box[5]); bad = np.unique(l[~ok]); s = ok & ~np.isin(l, bad) & (C == K[dan]); C[s] = K[ga]; print('bolak', k, dan, '->', ga, int(s.sum())); d[k + 'C'] = C
@@ -36,13 +36,14 @@ if car == 'svj': d = dict(d); [bolak(k, (1.890, 1.925, .508, .584, .670, .746), 
 SH0, OF0 = 8e-5, -2.6; SHK, OFK = GR8.get(car, (SH0, OF0)) # uzun mashinaning kuzovi o'z to'rida, g'ildirak/osma/support hammada bir xil
 SH_, OF_ = SH0, OF0 # hamma mashina va qism uchun bir xil o'lchov to'ri: 0,08 mm (shader ichida o'zgarmas)
 FIN = {}
-def put(key, q, B=None): # joy 3xu16, normal 2xi16, sinf|AO|suyak u16, uchburchaklar zigzag
+def put(key, q, B=None, UV=None): # UV = (u, teksturali nuqta belgisi): salon rasmi; joy 3xu16, normal 2xi16, sinf|AO|suyak u16, uchburchaklar zigzag
     SH_, OF_ = (SH0, OF0) if key[0] in 'rco' else (SHK, OFK); V, N, C, I, A = q; I = orient(V, N, I); FIN.update({key + '_V': V, key + '_N': N, key + '_C': C, key + '_I': I}); d = np.empty(I.size, 'u4'); mo.optimize_vertex_cache(d, np.ascontiguousarray(I, 'u4').ravel(), len(d), len(V)); u, first = np.unique(d, return_index=True); o = u[np.argsort(first)]; inv = np.empty(len(V), 'i8'); inv[o] = np.arange(len(o)); d = inv[d]; V, N, C, A = V[o], N[o], C[o], A[o]; g = np.round((V - OF_) / SH_); assert g.min() >= 0 and g.max() < 65536, (key, V.min(0), V.max(0))
-    w = C.astype(int) | (np.round(np.clip(A, 0, 1) * 63).astype(int) << 6) | ((B[o].astype(int) if B is not None else 0) << 12); out[key + '_p'] = g.astype(np.uint16).T.ravel(); out[key + '_n'] = oct16(N).T.ravel(); out[key + '_w'] = w.astype(np.uint16); dl = np.diff(d, prepend=0); zz = np.where(dl >= 0, dl * 2, -dl * 2 - 1); out[key + '_i'] = zz.astype(np.uint16 if zz.max() < 65536 else np.uint32); c = (V.min(0) + V.max(0)) / 2; M[key] = dict(v=len(V), t=len(d) // 3, c=[round(float(x), 4) for x in c], r=round(float(np.linalg.norm(V - c, axis=1).max()), 4))
+    w = C.astype(int) | (np.round(np.clip(A, 0, 1) * 63).astype(int) << 6) | ((B[o].astype(int) if B is not None else 0) << 12); out[key + '_p'] = g.astype(np.uint16).T.ravel(); out[key + '_n'] = oct16(N).T.ravel(); out.update({key + '_u': np.round(np.clip(UV[0][o], 0, 1) * 65535).astype(np.uint16).T.ravel()} if UV else {}); w = w | ((UV[1][o] > 0).astype(int) << 12) if UV else w; out[key + '_w'] = w.astype(np.uint16); dl = np.diff(d, prepend=0); zz = np.where(dl >= 0, dl * 2, -dl * 2 - 1); out[key + '_i'] = zz.astype(np.uint16 if zz.max() < 65536 else np.uint32); c = (V.min(0) + V.max(0)) / 2; M[key] = dict(v=len(V), t=len(d) // 3, c=[round(float(x), 4) for x in c], r=round(float(np.linalg.norm(V - c, axis=1).max()), 4))
 put('b0', cat5([get('g0_')] + ([get('g5_')] if get('g5_') else []) + fl + [ich])); put('b1', cat5([get('l1_')] + fl)); put('b2', cat5([get('l2_')] + fl))
 put('g0', get('g1_')); put('g1', get('o1_')); put('g2', get('o2_'))
 if get('g3_'): put('w0', get('g3_')); put('w1', get('q1_')); put('w2', get('q2_'))
-put('in', (IV, IN, IC, II, IA)); put('sw', SW)
+TX = 'tx' in sm; put('in', (IV, IN, IC, II, IA), UV=(sm['u'], sm['t']) if TX else None); put('sw', SW, UV=(sm['su'], sm['st']) if TX else None)
+if TX: out['tx'] = np.asarray(sm['tx'], np.uint8); M['uv'] = [float(x) for x in sm['uv']]
 if 'uz' in sm: put('i1', sm['uz']) # ochiq mashinaning uzoqdagi saloni
 if car in GR8: M['gr'] = [SHK, OFK]
 for ax in (0, 1):
@@ -61,7 +62,7 @@ zs = np.sort(e[:, 2]); cut = np.flatnonzero(np.diff(zs) > .025); gr = np.split(z
 R = Ray(np.ascontiguousarray(np.concatenate([T] + ([d['g3_V'][d['g3_I']]] if 'g3_V' in d else [])), 'f4'))
 def raqam(s, y): # yuzaga tegib turadigan raqam: x va qiyalik
     z, v = np.meshgrid(np.linspace(-.26, .26, 27), np.linspace(-.0575, .0575, 9)); o = np.stack([np.full(z.size, s * 3.), y + v.ravel(), z.ravel()], 1); i, t, _, _ = R.hit(o, np.tile([-s, 0, 0.], (len(o), 1))); x = s * (3 - np.where(i >= 0, t, 9)); x = x.reshape(9, -1) * s; r = x.max(1); k = r > 0; p = np.polyfit(v[:, 0][k], r[k], 1); sl = 0. if s > 0 else float(np.clip(p[0], -.36, .36)); b = (r[k] - sl * v[:, 0][k]).max() + .006; return [round(s * b, 4), y, 0, round(float(np.arctan(sl)), 4)]
-PL = dict(m4=((1, .42), (-1, .76)), svj=((1, .215, 2.4836, -.5404), (-1, .405, 2.300, .05)), t4=((1, .272), (-1, .50)), chiron=((-1, .443, 2.1865, .08),), r8=(), m3=(), agera=((-1, .605),), mistral=((-1, .500),), laf=((-1, .555),), ghost=((1, .478), (-1, .800)), brabus=((1, .512), (-1, .520)), mie=((-1, .392),)).get(car, ()); M['pl'] = [raqam(*q) if len(q) == 2 else [q[0] * q[2], q[1], 0, q[3]] for q in PL]
+PL = dict(m4=((1, .42), (-1, .76)), svj=((1, .215, 2.4836, -.5404), (-1, .405, 2.300, .05)), t4=((1, .272), (-1, .50)), chiron=((-1, .443, 2.1865, .08),), r8=(), m3=(), agera=((-1, .605),), mistral=((-1, .500),), laf=((-1, .555),), ghost=((1, .478), (-1, .800)), brabus=((1, .512), (-1, .520)), mie=((-1, .392),), vaz=((1, .375), (-1, .565)), cobalt=((1, .525), (-1, .575)), cla=((1, .450), (-1, .830)), cls=((1, .445), (-1, .775)), han=((1, .455), (-1, .520)), maybach=((1, .420), (-1, .800)), u9=((-1, .640),)).get(car, ()); M['pl'] = [raqam(*q) if len(q) == 2 else [q[0] * q[2], q[1], 0, q[3]] for q in PL]
 lo, hi = V.min(0), V.max(0); M.update(x0=float(lo[0]), x1=float(hi[0]), top=float(hi[1]), wd=float(np.abs(V[c.shape[0] * 0:, 2])[V[:, 1] < .70].max()), xw=XW, ek=sm['ek'], eye=sm['eye'], wc=sm['wc'], tilt=sm['tilt'])
 if get('g3_'): w = d['g3_V']; M['wb'] = [w.min(0).round(3).tolist(), w.max(0).round(3).tolist()]
 p = f'game/data/{car}.png'; pack(p + '.tmp', out, json.loads(json.dumps(M, default=lambda x: x.tolist() if hasattr(x, 'tolist') else float(x)))); os.replace(p + '.tmp', p)

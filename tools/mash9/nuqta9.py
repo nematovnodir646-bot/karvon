@@ -1,0 +1,6 @@
+# salon rasmidagi piksellar -> nuqta: python nuqta9.py <mashina> [--rulsiz] x,y x,y ...   (rasm: sl_<mashina>.jpg ning chap yarmi, 960x600); to'rt nuqta berilsa ekran o'lchami ham chiqadi (chap-past, o'ng-past, o'ng-tepa, chap-tepa)
+import sys, pickle; sys.path.insert(0, 'tools/mash'); from km import *
+a = sys.argv[1:]; car = a[0]; (V, N, C, I, A), SW, md = pickle.load(open(D + f'sal_{car}.pkl', 'rb')); e = np.array(md['eye']); px = [tuple(map(float, q.split(','))) for q in a[1:] if ',' in q]; o, d = cams(e + [.02, 0, 0], e + [1, -.22, .05], 74, 960, 600); R = Ray(np.ascontiguousarray(V[I], 'f4')); i = [int(y) * 960 + int(x) for x, y in px]; h, t, u, v = R.hit(o[i], d[i]); P = o[i] + d[i] * t[:, None]; w = np.stack([1 - u - v, u, v], 1)
+for (x, y), p, j, ww in zip(px, P, h, w): n = (N[I[j]] * ww[:, None]).sum(0); print((x, y), 'nuqta', p.round(4).tolist(), 'normal', (n / np.linalg.norm(n)).round(3).tolist(), 'sinf', int(C[I[j, 0]]))
+for k in range(0, len(P) - 3, 4):
+    q = P[k:k + 4]; c = q.mean(0); ux = (q[1] - q[0] + q[2] - q[3]) / 2; uy = (q[3] - q[0] + q[2] - q[1]) / 2; print('EKRAN', [*c.round(4).tolist(), round(float(np.linalg.norm(ux)), 4), round(float(np.linalg.norm(uy)), 4), round(float(np.arctan2(-uy[0], uy[1])), 4)], 'yon burchak', round(float(np.degrees(np.arctan2(ux[0], ux[2]))), 1))

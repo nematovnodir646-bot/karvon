@@ -165,6 +165,7 @@ def ichiga(V, N, C, I, d, m=.016): # salon kuzovdan chiqib turmasin: har nuqta t
 if __name__ == '__main__':
     if car in ('r8', 'm3', 'agera'): import salon_poyga as sp_; F_ = getattr(sp_, car); sp_.ulash(globals())
     if car in ('laf', 'f2'): import salon_poyga as sp_, salon8k as kb; sp_.ulash(globals()); kb.ulash({**{k: v for k, v in vars(sp_).items()}, **globals()}); F_ = getattr(kb, car)
+    if car in ('huayra', 'maybach'): sys.path.insert(0, 'tools/mash9'); import salon_poyga as sp_, salon9k as kb; sp_.ulash(globals()); kb.ulash({**{k: v for k, v in vars(sp_).items()}, **globals()}); F_ = getattr(kb, car)
     md = (dict(m4=m4, svj=svj, t4=t4, chiron=chiron).get(car) or F_)(); log('yasaldi', len(OUT), sum(len(q[3]) for q in OUT)); d = np.load(D + f'lod_{car}.npz'); L = [tuple(np.asarray(x) for x in q) for q in OUT]
     if 'g2_V' in d: # modelning o'z saloni
         V, N, C, I = (d['g2_' + q] for q in 'VNCI'); p = V[I].mean(1); l = comps(V[I])
@@ -174,7 +175,7 @@ if __name__ == '__main__':
     V, N, C, I = join(L); V, N, C, I = ichiga(V, N, C, I, d) if car != 'f2' else (V, N, C, I); I = orient(V, N, I); occ = np.concatenate([d['g0_V'][d['g0_I']], V[I]]); A = bake(V, N, I, Ray(np.ascontiguousarray(occ, 'f4')), rays=40, dist=.9); log('salon', len(V), len(I), 'AO', A.mean().round(3))
     if car == 't4': V2, N2, C2, I2 = (d['g4_' + q] for q in 'VNCI'); c0 = nv([.850, .680, -.336]); S = (V2 - c0) @ rot('z', TILT); sw = (S.astype('f4'), (N2 @ rot('z', TILT)).astype('f4'), C2, I2); sw = (*sw, bake(sw[0], sw[1], sw[3], Ray(np.ascontiguousarray(sw[0][sw[3]], 'f4')), rays=36, dist=.10))
     elif car == 'agera': sw = sp_.rul_agera(d)
-    else: sw = kb.rul(car) if car in ('laf', 'f2') else rul(car) if car not in ('r8', 'm3') else sp_.rul_gt(car)
+    else: sw = kb.rul(car) if car in ('laf', 'f2', 'huayra', 'maybach') else rul(car) if car not in ('r8', 'm3') else sp_.rul_gt(car)
     log('rul', len(sw[3])); md.update(eye=EYE, wc=WC.tolist(), tilt=TILT); md.update(kb.uzoq(V, N, C, I, occ) if car == 'f2' else {}); pickle.dump(((V, N, C, I, A), sw, md), open(D + f'sal_{car}.pkl', 'wb'))
     pal = palet(); pal[K['ST']] = (1, .4, .05); pal[K['SB']] = (.55, .06, .05); pal[K['LE']] = (.20, .17, .16); pal[K['LA']] = (.55, .32, .16); pal[K['IL']] = (.8, .9, 1); pal[K['B1']] = (.6, .05, .05); pal[K['S1']] = (.7, .05, .04); Vs = (sw[0] @ rot('z', TILT).T + WC).astype('f4'); E_ = []
     for x, y, z, w, h, a, k, *rl in md['ek']:

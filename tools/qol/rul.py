@@ -2,7 +2,7 @@
 import sys, json; sys.path.insert(0, 'tools'); from pack import unpack
 import numpy as np
 from PIL import Image, ImageDraw
-CARS = 'r8 m3 m4 agera svj t4 chiron mistral amg ghost brabus genesis mie laf f2'.split(); S = 'ish'
+CARS = 'r8 m3 m4 agera svj t4 chiron mistral amg ghost brabus genesis mie laf f2 vaz cobalt han cla cls u9 rennsport huayra maybach'.split(); S = 'ish'
 def och(A, M, k):
     z = A[k + '_i'].astype('i8'); d = np.cumsum(np.where(z & 1, -((z + 1) >> 1), z >> 1)); g = M.get('gr', [8e-5, -2.6]); return A[k + '_p'].reshape(3, -1).T * g[0] + g[1], A[k + '_w'] & 63, d.reshape(-1, 3)
 def kesim(P, T, y0=0.): # y=y0 tekislik bilan kesishma: (n,2,2) kesmalar [x,z]

@@ -25,7 +25,16 @@ Hamma modellar o‘yin uchun o‘zgartirilgan: yengillashtirilgan, materiallari 
 
 O‘zgartirilgan LaFerrari modeli (`laf.png`, `ty_laf.png`) ham CC BY-SA 3.0, o‘zgartirilgan Mercedes-AMG modeli (`amg.png`, `ty_amg.png`) ham CC BY-NC-SA 4.0 shartlarida tarqatiladi.
 
-Bugatti W16 Mistral, Genesis X GR3 va Koenigsegg Agera One:1 bu nusxada yo‘q: ularning modellarini ochiq tarqatishga ruxsat topilmadi. Ro‘yxat `game/js/nashr.js` faylida.
+## Bu nusxaga kirmagan mashinalar
+
+Quyidagi mashinalarning kodi shu yerda bor, modellari esa yo‘q: ularni ochiq tarqatishga ruxsat topilmadi yoki aniq emas.
+
+- Bugatti W16 Mistral, Genesis X GR3, Koenigsegg Agera One:1
+- BYD Han EV, BYD Yangwang U9, Chevrolet Cobalt, VAZ-2101
+- Mercedes CLA 45 AMG, Mercedes CLS 63 AMG, Mercedes-Maybach S 680
+- Pagani Huayra R, Porsche 911 GT3 R rennsport
+
+Ro‘yxat `game/js/nashr.js` faylida.
 
 Modelingiz bu yerda noto‘g‘ri ko‘rsatilgan bo‘lsa yoki olib tashlanishini xohlasangiz, shu repoda Issue oching.
 

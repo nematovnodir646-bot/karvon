@@ -4,6 +4,11 @@ GR = json.load(open(S + '/work/qol/gardish.json')); TH = np.radians(np.arange(-6
 L1, L2 = .275, .262; TAU = np.radians(30); C0 = np.array([.078, 0, -.0367]); RHO0 = .0178; CNK = -1.
 # mashina: [tayanch burchak, sirpanish (1 - gardish butun), yelka balandligi tuzatmasi]
 B = dict(r8=(18, 1), m3=(18, 1), m4=(25, 1), agera=(22, 1), svj=(25, 1), t4=(16, .45), chiron=(25, 1), mistral=(26, 1), amg=(0, .22), ghost=(25, 1), brabus=(25, 1), genesis=(2, .22), mie=(27, 1), laf=(20, 1), f2=(-4, .22))
+B.update(vaz=(30, 1), cobalt=(24, 1), han=(18, 1), cla=(20, 1), cls=(20, 1), u9=(16, 1), rennsport=(0, .22), huayra=(18, 1), maybach=(25, 1))
+WY = dict(han=-.055, huayra=-.050) # mspec.js dagi wy: rul panel ko'rinishi uchun pastroq
+def oqi(c): from pack import unpack; M = unpack(f'game/data/{c}.png')[1]; w = [float(x) for x in M['wc']]; w[1] += WY.get(c, 0); return ([float(x) for x in M['eye']], w, float(M['tilt'])) # ko'z, rul markazi va qiyaligi paketdan
+sys.path.insert(0, 'tools')
+for c in ('vaz', 'cobalt', 'han', 'cla', 'cls', 'u9', 'rennsport', 'huayra', 'maybach'): G[c] = oqi(c)
 for c in ('lochin', 'bori', 'arslon', 'chavandoz', 'safar', 'furgon'): B[c] = (25, 1)
 H0 = dict(lochin=[-.30, .950, -.36], bori=[-.52, 1.055, -.36], arslon=[.04, 1.545, -.42], chavandoz=[-.20, 1.165, -.36], safar=[-.10, 1.215, -.36], furgon=[.72, 1.50, -.40])
 for c, h in H0.items(): G[c] = (h, [h[0] + .505, h[1] - .265, h[2]], -.38)
@@ -11,6 +16,7 @@ def chiziq(car): # gardish markaz chizig'i: theta -> (r, x, rho)
     if car in H0: return lambda t: (.172, 0., .0160)
     q = np.array(GR[car]); ok = q[:, 0] > 0
     if car in ('t4', 'genesis', 'f2', 'amg'): ok &= (np.degrees(TH) >= -45) & (np.degrees(TH) <= dict(t4=60, genesis=30, f2=30, amg=22)[car])
+    if car == 'rennsport': ok &= np.abs(np.degrees(TH)) <= 21
     t0 = TH[ok]; r, x, h = q[ok].T; k = np.array([.25, .5, .25]); sm = lambda v: np.convolve(np.pad(v, 1, mode='edge'), k, 'valid'); r, x, h = sm(sm(r)), sm(sm(x)), sm(sm(h)); return lambda t: (np.interp(t, t0, r), np.interp(t, t0, x), np.interp(t, t0, h))
 def toy(x, a, m): return x if x <= a else a + (m - a) * np.tanh((x - a) / (m - a)) # to'yinish
 def burch(car, fi): # chap qo'l: (dunyo burchagi, gardishdagi burchagi)

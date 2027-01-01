@@ -118,3 +118,6 @@ W8S = dict( # g'ildirak: (x, r, z ichki, z tashqi) old/orqa
     genesis=((1.3924, .3445, .685, .985), (-1.3924, .3445, .685, .985)), brabus=((1.4352, .412, .704, 1.004), (-1.4352, .412, .653, 1.008)))
 EYE8 = dict(mistral=(-.03, 1.058, -.39), amg=(-.62, 1.0, -.405), ghost=(-.22, 1.17, -.41), f2=(.165, .800, 0), laf=(-.04, .940, -.36), mie=(-.02, 1.03, -.40), genesis=(-.48, 1.0, -.385), brabus=(-.28, 1.52, -.42))
 GR8 = dict(ghost=(8.5e-5, -2.92), f2=(8.2e-5, -2.42), laf=(8.1e-5, -2.62), genesis=(8e-5, -2.65)) # uzun mashinalar: o'z o'lchov to'ri (qadam, siljish)
+import os as _os; sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', 'mash9')) # to'qqiz yangi mashina: o'z qoidalari bilan shu jadvallarga qo'shiladi
+import sinf9 as _9; TASNIF8.update(_9.TASNIF9); DY8.update(_9.DY9); W8S.update(_9.W9S); EYE8.update(_9.EYE9); GR8.update(_9.GR9); _norm8 = norm8
+def norm8(car, kesh=True, xom=False): return _9.norm9(car, kesh) if car in _9.TASNIF9 else _norm8(car, kesh, xom)

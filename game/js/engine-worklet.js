@@ -18,6 +18,8 @@ const TYPES = {
 };
 TYPES.v12h = { ...TYPES.v12, L: .95, M: 1.2, pp: 1.1 }; TYPES.v6t = { ...TYPES.s55, L: 1.1, M: 1.3, g: 2.4, tb: .9, wh: .30, pp: 1.4 }; TYPES.m159 = { ...TYPES.v8, L: 1.1, M: 1.2, g: 2.6, wh: .34, pp: 1.5 }; TYPES.v8b = { ...TYPES.v8, L: 1.3, M: 1.9, tb: .8, pp: 1.1 };
 TYPES.v12r = { ...TYPES.v12, L: 1.8, M: 2.8, F: [[80, 1.5, 1.0], [190, 2, .7], [460, 2.2, .35], [1100, 2, .12]], g: 1.1, n: .16, tb: .2, wh: .01, pp: 0, w: 1.7, v: .55 }; TYPES.f2 = { ...TYPES.s55, o: [0, .132, .333, .465, .667, .799], b: [0, 0, 0, 0, 0, 0], L: .85, M: 1.0, g: 2.5, tb: 1, wh: .34, pp: 1.7, w: 1.0 };
+TYPES.i4v = { ...TYPES.i4, L: 1.7, M: 2.2, g: 1.35, n: .26, pp: .2 }; TYPES.i4c = { ...TYPES.i4, L: 1.6, M: 2.3, g: 1.15, n: .20 }; TYPES.m133 = { ...TYPES.t4, L: 1.2, M: 1.7, pp: 1.4, tb: .9, wh: .08 }; TYPES.m157 = { ...TYPES.v8, L: 1.25, M: 1.8, tb: .7, pp: 1.2, wh: .06 };
+TYPES.mez = { ...TYPES.s55, L: .9, M: .95, F: [[240, 2, .8], [820, 2.8, 1.0], [2050, 3.2, .95], [3700, 3, .5]], n: .28, tb: 0, wh: .36, pp: 1.5, w: .95 }; TYPES.v12p = { ...TYPES.v12, L: .7, M: .8, pp: 1.5, wh: .40, g: 2.3 }; TYPES.m279 = { ...TYPES.v12r, tb: .4, v: .6 };
 // ---- fizik modeldan olingan yozuvlar (tools/ovoz): har davr tirsakli val burchagi bo'yicha terib chalinadi ----
 // tb: [hushtak kuchi, eng past Hz, qo'shimcha Hz, shovillash, otilish ovozi, otilish davomiyligi s]; pp: gaz qo'yilgandagi portlashlar; sh: uzatma almashganda; wh: uzatma ovozi; em: elektromotor; ch/sa: tashqi va salon ulushlari [chiqindi, havo so'rish]
 const JV = {
@@ -33,11 +35,18 @@ const JV = {
   m159: { tb: null, pp: 1.7, sh: .85, wh: .42, em: 0, ch: [1, .30], sa: [.78, .80], lp: 3600 },
   v8b: { tb: [.010, 1300, 4300, .12, .44, .46], pp: 1.25, sh: .55, wh: .05, em: 0, ch: [1, .16], sa: [.60, .50], lp: 900 },
   v12r: { tb: [.003, 1200, 3600, .05, .10, .30], pp: 0, sh: 0, wh: .012, em: 0, ch: [1, .30], sa: [.42, .36], lp: 520 },
-  f2: { tb: [.014, 1900, 5600, .13, .55, .34], pp: 1.8, sh: .9, wh: .40, em: 0, ch: [1, .24], sa: [.85, .72], lp: 5200 }
+  f2: { tb: [.014, 1900, 5600, .13, .55, .34], pp: 1.8, sh: .9, wh: .40, em: 0, ch: [1, .24], sa: [.85, .72], lp: 5200 },
+  i4v: { tb: null, t2: 1, pp: .35, sh: 0, wh: .11, em: 0, ch: [1, .46], sa: [.52, .86], lp: 2200 },
+  i4c: { tb: null, t2: 1, pp: .04, sh: 0, wh: .03, em: 0, ch: [1, .34], sa: [.46, .60], lp: 900 },
+  m133: { tb: [.010, 1700, 5200, .10, .46, .34], pp: 1.5, sh: .85, wh: .04, em: 0, ch: [1, .16], sa: [.62, .56], lp: 1000 },
+  m157: { tb: [.006, 1300, 4200, .07, .26, .34], pp: 1.25, sh: .62, wh: .04, em: 0, ch: [1, .16], sa: [.60, .52], lp: 900 },
+  mez: { tb: null, pp: 1.6, sh: .90, wh: .44, em: 0, ch: [1, .40], sa: [.80, .95], lp: 4000 },
+  v12p: { tb: null, pp: 1.5, sh: .90, wh: .40, em: 0, ch: [1, .40], sa: [.82, .95], lp: 4200 },
+  m279: { tb: [.004, 1150, 3500, .05, .12, .32], pp: .05, sh: .05, wh: .012, em: 0, ch: [1, .30], sa: [.42, .38], lp: 540 }
 };
 // motor pog'onasi (tyuning, 1..3): ochiqroq chiqaruv quvuri, ko'proq otilish, kuchliroq turbina; oddiy to'rt silindrliga 2-pog'onadan turbina qo'yiladi
-const kuchT = (T, s, n) => s ? { ...T, M: T.M * (1 - .13 * s), F: T.F.map(([f, q, g], i) => [f, q, g * (1 + (i > 1 ? .13 : .04) * s)]), g: T.g * (1 + .07 * s), pp: T.dz ? T.pp : T.pp + .22 * s, tb: T.tb ? T.tb * (1 + .14 * s) : n === 'i4' && s > 1 ? .55 + .2 * s : 0, wh: T.wh * (1 + .08 * s), v: T.v * (1 + .04 * s) } : T;
-const kuchJ = (K, s) => s ? { ...K, pp: K.pp * (1 + .22 * s), sh: K.sh * (1 + .2 * s), wh: K.wh * (1 + .1 * s), lp: K.lp * (1 + .12 * s), ch: [K.ch[0], K.ch[1] * (1 + .12 * s)], sa: [K.sa[0] * (1 + .04 * s), K.sa[1] * (1 + .06 * s)], tb: K.tb && [K.tb[0] * (1 + .25 * s), K.tb[1] * (1 - .04 * s), K.tb[2], K.tb[3] * (1 + .18 * s), K.tb[4] * (1 + .22 * s), K.tb[5] * (1 + .08 * s)], br: .13 * s, v: 1 + .045 * s } : K;
+const kuchT = (T, s, n) => s ? { ...T, M: T.M * (1 - .13 * s), F: T.F.map(([f, q, g], i) => [f, q, g * (1 + (i > 1 ? .13 : .04) * s)]), g: T.g * (1 + .07 * s), pp: T.dz ? T.pp : T.pp + .22 * s, tb: T.tb ? T.tb * (1 + .14 * s) : n.startsWith('i4') && s > 1 ? .55 + .2 * s : 0, wh: T.wh * (1 + .08 * s), v: T.v * (1 + .04 * s) } : T;
+const kuchJ = (K, s) => s ? { ...K, pp: K.pp * (1 + .22 * s), sh: K.sh * (1 + .2 * s), wh: K.wh * (1 + .1 * s), lp: K.lp * (1 + .12 * s), ch: [K.ch[0], K.ch[1] * (1 + .12 * s)], sa: [K.sa[0] * (1 + .04 * s), K.sa[1] * (1 + .06 * s)], tb: K.tb ? [K.tb[0] * (1 + .25 * s), K.tb[1] * (1 - .04 * s), K.tb[2], K.tb[3] * (1 + .18 * s), K.tb[4] * (1 + .22 * s), K.tb[5] * (1 + .08 * s)] : K.t2 && s > 1 ? [.006 * s, 1900, 5200, .05 * s, .20 * s, .32] : null, br: .13 * s, v: 1 + .045 * s } : K;
 const LIB = {}; // barcha motor tugunlari uchun umumiy
 const addLib = (n, d) => { const c = new Float32Array(256), g = d.m.g; for (let i = 0; i < 256; i++) { const v = (i - 128) / 127; c[i] = Math.sign(v) * Math.pow(Math.abs(v), g); } const st = new Uint32Array(d.no.length + 1); for (let i = 0; i < d.no.length; i++) st[i + 1] = st[i] + d.no[i]; LIB[n] = { ...d, st, c, n: d.no.length, lr: Math.log(d.rv[d.rv.length - 1] / d.rv[0]) }; };
 class Jadval { // davrlarni terib chaluvchi

@@ -2,10 +2,16 @@
 import { FS_ALL } from './terrain.js'; import { COM } from './car.js';
 // joylashuv to'ri uGr = [qadam, siljish]: odatda 0,08 mm; uzun mashinalarning kuzovida o'ziniki (paketdagi gr), g'ildirak va osmada hammada bir xil
 export const VSM = /* glsl */`precision highp float; precision highp int; in uvec4 aP; in uvec2 aN; uniform mat4 modelMatrix,viewMatrix,projectionMatrix; uniform vec3 uCam; uniform vec2 uGr; out vec3 vW,vL,vN,vG,vE; out float vO,vD; flat out int vM;
+#ifdef TEK
+in vec2 aU; uniform vec2 uTs; out vec2 vT; flat out int vF; // salon rasmi: joyi va shu nuqta rasmli ekani
+#endif
 #ifdef SUYAK
 uniform mat4 uB[SUYAK];
 #endif
 void main(){ vec3 P=vec3(aP.xyz)*uGr.x+uGr.y; vec2 e=vec2(aN)/32767.5-1.; vec3 n=vec3(e,1.-abs(e.x)-abs(e.y)); float t=max(-n.z,0.); n.x+=n.x>=0.?-t:t; n.y+=n.y>=0.?-t:t; n=normalize(n); int w=int(aP.w); vM=w&63; vO=float((w>>6)&63)/63.; vL=P; vG=n;
+#ifdef TEK
+ vT=aU*uTs.x+uTs.y; vF=w>>12;
+#endif
 #ifdef SUYAK
  mat4 B=uB[w>>12]; P=(B*vec4(P,1.)).xyz; n=normalize(mat3(B)*n);
 #endif
@@ -32,13 +38,13 @@ vec3 yuza(Surf s,vec3 V,vec3 Ng,vec3 Nc,float cc,float cr,float fl){ float sh=su
 void iflos(inout Surf s,inout float cc,float k0){ float mz=mudN(vL),low=smoothstep(.95,.12,vL.y+(mz-.5)*.6)*k0; float mud=smoothstep(.60,.42,mz+.62-uDirt.x*(.12+low*.56))*step(.01,uDirt.x)*gPn; float dst=uDirt.y*(.12+.42*low+.24*sat(s.N.y))*(.40+1.0*mz)*(1.-uWet*.8)*gPn; s.alb=mix(s.alb,vec3(.30,.235,.165),sat(dst)*.75); s.metal*=1.-sat(dst); cc*=1.-sat(dst)*.85; s.rough=mix(s.rough,.9,sat(dst)); s.alb=mix(s.alb,vec3(.105,.070,.042)*(.7+.6*mz),mud); s.metal*=1.-mud; cc*=1.-mud; s.rough=mix(s.rough,mix(.95,.4,uWet),mud); s.emi*=1.-.7*mud; }
 `;
 // kuzov, qanot, osma, dvigatel
-export const FSK = FS_ALL + COM + MU + /* glsl */`uniform vec4 uKx; // x: chiroq turi, y: panjara katagi, z: to'r katagi, w: qorong'ilashtirish
+export const FSK = FS_ALL + COM + MU + /* glsl */`uniform vec4 uKx,uGrd; // uGrd: birinchi rangdan ikkinchisiga silliq o'tish (x, y, |z| bo'yicha); uKx x: chiroq turi, y: panjara katagi, z: to'r katagi, w: qorong'ilashtirish
 void main(){ vec3 Vr=vW-uCam; float d=length(Vr); Vr/=d; vec3 V=-Vr,N=normalize(vN),G=normalize(vG); bool in_=!gl_FrontFacing; if(in_){ N=-N; G=-G; } int m=vM;
 #ifdef TAN
  rentgen(uXr.x,N,V);
 #endif
  vec4 a=texelFetch(uMt,ivec2(0,m),0),b=texelFetch(uMt,ivec2(1,m),0),e=texelFetch(uMt,ivec2(2,m),0); Surf s; s.alb=a.rgb; s.rough=a.a; s.metal=b.x; s.N=N; s.ao=vO; s.emi=vec3(0.); s.trans=0.; s.spec=e.a; float cc=b.y,cr=b.z,fl=0.; int t=int(b.w+.5); float px=max(length(dFdx(vL)),length(dFdy(vL))); vec3 Nc=N; float up=0.;
- if(t<3){ if(t==0){} else if(in_){ s.alb=vec3(.020); s.rough=.75; s.metal=0.; cc=0.; s.ao*=.6; } else { bool A=t==1; vec4 pt=A?uPaint:uPaintB; s.alb=A?uCol:uColB; s.metal=pt.x; s.rough=pt.y; cc=A?uCc.x:uCc.y; bool kb=cc>1.5; cc=min(cc,1.); cr=mix(.42,.02,sat(cc*1.4-.4)); vec3 g=abs(G); if(kb) karbon(s,vL,G,px);
+ if(t<3){ if(t==0){} else if(in_){ s.alb=vec3(.020); s.rough=.75; s.metal=0.; cc=0.; s.ao*=.6; } else { bool A=t==1; vec4 pt=A?uPaint:uPaintB; s.alb=A?uCol:uColB; s.metal=pt.x; s.rough=pt.y; cc=A?uCc.x:uCc.y; if(A&&uGrd.x!=0.){ float q=smoothstep(0.,1.,dot(vec3(vL.xy,abs(vL.z)),uGrd.xyz)+uGrd.w); s.alb=mix(s.alb,uColB,q); } bool kb=cc>1.5; cc=min(cc,1.); cr=mix(.42,.02,sat(cc*1.4-.4)); vec3 g=abs(G); if(kb) karbon(s,vL,G,px);
 #ifdef TAN
    if(uLiv.x>.5&&g.z>.35){ float yb=uLiv.y,hh=uLiv.z,vv=(vL.y-yb)/hh+.5+vL.x*.045,q=smoothstep(px*1.5,0.,abs(vv-.5)*hh-hh*.5); if(q>0.){ vec3 k=texture(uLivT,vec2(vL.x*.62*(vL.z>0.?1.:-1.),clamp(vv,.01,.99)*.5),uMb.y).rgb; float f=smoothstep(-1.75,-.7,vL.x)*smoothstep(1.7,.9,vL.x)*q; s.alb=mix(s.alb,k*k,f); s.metal*=1.-f; } }
    if(uLiv.x>1.5&&g.z<.45){ float q=smoothstep(px*1.5,0.,abs(abs(vL.z)-.24)-.115)*step(.35,vL.y); s.alb=mix(s.alb,uAcc,q); s.metal*=1.-q; }
@@ -86,11 +92,17 @@ export const FSG = FS_ALL + COM + MU + /* glsl */`uniform vec4 uDk; uniform samp
  if(vL.z<uDk.z+.02&&m!=40) s.ao*=mix(.55,1.,uXr.x); vec3 Nc=N; if(cc>0.) drop(Nc,cr,vL,vG.y); vec3 c=yuza(s,V,N,Nc,cc,cr,0.); o=fin(c,vW,Vr,d); }`;
 // salon: deraza yorug'ligi, quyosh dog'lari (kuzov soyasi bilan), charm va plastik donasi
 export const FSI = FS_ALL + COM + MU + /* glsl */`uniform float uIn; uniform sampler2D uGau;
+#ifdef TEK
+uniform sampler2D uTx; in vec2 vT; flat in int vF;
+#endif
 void main(){ vec3 Vr=vW-uCam; float d=length(Vr); Vr/=d; vec3 V=-Vr,N=normalize(vN),G=normalize(vG); if(!gl_FrontFacing){ N=-N; G=-G; } int m=vM; if(uIn<1.5) rentgen(uXr.x,N,V); vec4 a=texelFetch(uMt,ivec2(0,m),0),b=texelFetch(uMt,ivec2(1,m),0),e=texelFetch(uMt,ivec2(2,m),0); Surf s; s.alb=a.rgb; s.rough=a.a; s.metal=b.x; s.N=N; s.ao=vO; s.emi=vec3(0.); s.trans=0.; s.spec=e.a; float cc=b.y,cr=b.z; int t=int(b.w+.5); float px=max(length(dFdx(vL)),length(dFdy(vL)));
  if(t==1) s.alb=uCol; else if(t==2) s.alb=uColB; else if(t==3) karbon(s,vL,G,px); else if(t==10||t==21||t==16){ s.alb=uAcc; if(t==21){ vec2 q=uvA(vL,G); s.alb*=.7+.6*step(.35,fract((q.x+q.y)*70.)); } }
  else if(t==17||t==19){ vec2 q=uvA(vL,G); float k=smoothstep(.0035,.0008,px); vec2 u=q*(t==17?26.:44.); float h0=texture(uDet,u).g,hx=texture(uDet,u+vec2(.012,0.)).g,hy=texture(uDet,u+vec2(0.,.012)).g; vec3 up=abs(N.y)>.7?vec3(1.,0.,0.):vec3(0.,1.,0.),tn=normalize(cross(N,up)),bn=cross(N,tn); s.N=normalize(N+(tn*(h0-hx)+bn*(h0-hy))*(t==17?1.5:1.1)*k); s.alb*=.88+.24*h0; }
  else if(t==18){ float h=texture(uDet,uvA(vL,G)*31.).g; s.alb*=.7+.6*h; s.alb+=s.alb*1.2*pow(1.-sat(dot(N,V)),3.); }
  else if(t==20){ s.emi=e.rgb*(.35+1.1*(1.-uNight)); } else if(t==23){ vec2 q=uvA(vL,G); s.alb*=.75+.5*step(.5,fract((q.x+q.y)*260.)); }
+#ifdef TEK
+ if((vF&1)!=0){ vec3 q=texture(uTx,vec2(vT.x,1.-vT.y),uMb.y).rgb; s.alb=q*q*.92+.001; }
+#endif
  float ao=s.ao; vec3 irr=mix(skyIrr(vec3(0.,1.,0.)),skyIrr(N),.35)*(.46+.58*max(N.y,0.)+.16*abs(N.x))*(uIn>1.5?1.55:1.); float sh=uIn>1.5||vD<14.?sunShadow(vW,N,vD,gl_FragCoord.xy):0.; vec3 L=uLCol*sh*.72; vec3 H=normalize(V+uLDir); float nv=max(dot(s.N,V),.02),nl=sat(dot(s.N,uLDir)); vec3 f0=mix(vec3(.04*s.spec),s.alb,s.metal);
  vec3 c=s.alb*(1.-s.metal)*(irr*ao*ao*.95+uLCol*max(uLDir.y,0.)*.028*ao*terrShadow(vW)*cloudShadow(vW)+vec3(.034,.028,.021)*uNight*ao+vec3(.008))+brdf(s,V,uLDir,0.)*L; float rf=mix(.22,.62,s.metal)*ao; c+=envR(reflect(-V,s.N),max(s.rough,.12))*envBRDF(f0,s.rough,nv)*rf; if(cc>0.) c+=envR(reflect(-V,N),cr+.05)*cc*(.04+.96*pow(1.-sat(dot(N,V)),5.))*ao*.42+min(L*cc*.04*D_GGX(sat(dot(N,H)),.02),vec3(30.)); if(m==39||m==9) c=envR(reflect(-V,N),.02)*.8; o=fin(c+s.emi,vW,Vr,d); }`;
 // ekranlar (jonli rasm) — joylashuvi uv sifatida vL.xy da

@@ -9,4 +9,4 @@ def yengil8(s, e=5e-5, mn=1500):
     return Soup(np.concatenate(P), np.concatenate(N), None, np.concatenate(M), np.concatenate(O), s.mats, s.objs)
 if __name__ == '__main__':
     for car in sys.argv[1:]:
-        t = time.time(); s = norm8(car, kesh=False); n0 = len(s.P); s = yengil8(s); np.savez(D + f'nm_{car}.npz', P=s.P, N=s.N, M=s.M, O=s.O, mats=np.array(s.mats), objs=np.array(s.objs)); print(car, n0, '->', len(s.P), round(time.time() - t, 1), 's')
+        t = time.time(); s = norm8(car, kesh=False); s.UV = np.zeros((len(s.P), 0)) if car in ('maybach', 'cobalt') else s.UV; n0 = len(s.P); s = yengil8(s); np.savez(D + f'nm_{car}.npz', P=s.P, N=s.N, M=s.M, O=s.O, mats=np.array(s.mats), objs=np.array(s.objs)); print(car, n0, '->', len(s.P), round(time.time() - t, 1), 's')
