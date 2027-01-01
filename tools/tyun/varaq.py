@@ -1,0 +1,3 @@
+# hamma mashina bitta varaqda: python varaq.py chiqish.jpg kamera,kamera mashina...
+import sys; from yuk import *; from PIL import Image
+o, k, *L = sys.argv[1:]; I = [rasm(Mash(n), k.split(','), W=560, H=300) for n in (L or HAMMA)]; Image.fromarray(np.concatenate(I)).save(o, quality=88)
