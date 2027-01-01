@@ -51,12 +51,12 @@ Natijalar brauzerning o‘zida saqlanadi.
 | Atrofga qarash | Sichqoncha | o‘ng stik |
 | Poygaga kirish | E | X |
 | Xarita | M | Back |
-| Garaj | G | |
+| Garaj | G | D-pad o‘ngga |
 | Foto rejim | P | o‘ng stikni bosish |
 | Chiroqlar | L | LB |
 | Signal | H | chap stikni bosish |
-| Yo‘lga qaytarish | T | |
-| Keyingi musiqa | N | |
+| Yo‘lga qaytarish | T | D-pad tepaga |
+| Keyingi musiqa | N | D-pad chapga |
 | Ko‘rsatkichlarni yashirish | U | |
 | Yurish rejimi | B | D-pad pastga |
 | Pauza | Esc | Start |
