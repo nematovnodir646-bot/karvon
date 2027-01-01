@@ -6,6 +6,7 @@ Brauzerda ishlaydigan ochiq dunyo avto o‘yini. O‘zbekistondan ilhomlangan 8 
 
 ## Nimalar bor
 
+- **4K tasvir.** Tuval doim 8,3 million nuqtada (16:9 oynada 3840×2160) chiqadi. Ichki o‘lcham videokarta tezligiga qarab moslashadi, orasini vaqt bo‘yicha yig‘ish va chekka bo‘yicha kattalashtirish to‘ldiradi. Sozlamalarda o‘chiriladi.
 - **12 ta mashina.** Hammasi mashhur mashinalarning modellari. Har birining o‘z motori, ovozi, osmasi va saloni bor.
 - **Tyuning.** Motor, uzatma, osma, shina, tormoz, vazn, qanot, bamper va disklar. Balonlarni ichkariga yoki tashqariga surish ham mumkin.
 - **Salon ko‘rinishi.** Haydovchining qo‘llari rul bilan birga buriladi, asboblar paneli ishlaydi.

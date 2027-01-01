@@ -64,12 +64,12 @@ export class Pace {
     // kadrlar yo'qolmasa ham videokarta muddatga sig'may, kadrlar notekis boshlanayotgan bo'lsa (faqat belgi bilan o'lchanganda)
     const tor = !sek && !this.ext && !this.jx && !this.cap && this.ox > goal * 1.02 && jt > 7;
     if (this.chk) { // oxirgi o'zgarish foyda berdimi?
-      const q = this.chk; this.chk = null; const yut = 1 - ms / q.ms;
+      const q = this.chk; this.chk = null; const gv = this.gpu || this.ox, yut = 1 - Math.min(ms / q.ms, sek && q.gv && gv ? gv / q.gv : 9) /* kadr vaqti ekran davriga yaxlitlanadi: videokarta yengillashgani 33 ms ichida ko'rinmaydi, shuning uchun uning o'z vaqti ham solishtiriladi */, band = !this.ext && this.ox > G60 * 1.1; /* videokartaning o'zi bir yangilanishga sig'mayapti: 33 ms ekran chegarasi emas, ulgurmaslik */
       if (q.jt) { if (!sek && jt > q.jt * .8) { this.jx = 1; this.yoz('tekislik foydasiz', ms); if (q.y !== Q.y) this.yuk(q.y, q.s); else this.go(q.s); return; } }
       else if (q.up && q.y !== Q.y) { if (sek || tor || ms > Math.max(goal, q.ms) * 1.05) { this.wy = Math.min(900, this.wy * 2.5); this.yoz('yuk orqaga', ms); this.yuk(q.y, q.s); return; } this.wy = Math.max(30, this.wy * .8); }
       else if (q.up) { if (sek || tor || ms > Math.max(goal, q.ms) * 1.035) { this.wait = Math.min(150, this.wait * 2.2); this.yoz('orqaga', ms); this.go(q.s); return; } this.wait = Math.max(14, this.wait * .8); }
       else if (yut < (q.y !== Q.y ? .03 : .05) && sek) { // piksellar aybdor emas: tiniqlik joyiga qaytadi
-        const tekis = jt < 5.5 && Math.abs(ms / G60 - Math.round(ms / G60)) < .09 && c < ms * .5 && !(this.gpu > ms * .8); if (q.y !== Q.y && q.i === Q.i) { this.ny = 40 * this.ky; this.ky = Math.min(8, this.ky * 2); if (tekis) this.cap = ms; this.yoz(tekis ? 'ekran chegarasi' : 'yuk foydasiz', ms); this.yuk(q.y, q.s); if (!tekis) this.pas(ms); return; } if (q.i !== Q.i) { this.nt = 90 * this.kt; this.kt = Math.min(8, this.kt * 2); this.yoz('daraja foydasiz', ms); if (tekis) this.cap = ms; this.tier(q.i, q.s); if (q.y !== Q.y) this.yuk(q.y, q.s); return; }
+        const tekis = jt < 5.5 && Math.abs(ms / G60 - Math.round(ms / G60)) < .09 && c < ms * .5 && !band && !(this.gpu > ms * .5); if (q.y !== Q.y && q.i === Q.i) { this.ny = 40 * this.ky; this.ky = Math.min(8, this.ky * 2); if (tekis) this.cap = ms; this.yoz(tekis ? 'ekran chegarasi' : 'yuk foydasiz', ms); this.yuk(q.y, q.s); if (!tekis) this.pas(ms); return; } if (q.i !== Q.i) { this.nt = 90 * this.kt; this.kt = Math.min(8, this.kt * 2); this.yoz('daraja foydasiz', ms); if (tekis) this.cap = ms; this.tier(q.i, q.s); if (q.y !== Q.y) this.yuk(q.y, q.s); return; }
         this.nf = 25 * this.kf; this.kf = Math.min(12, this.kf * 2); if (tekis) { this.cap = ms; this.yoz('ekran chegarasi', ms); this.go(q.s); return; } this.yoz('foydasiz', ms); G.scale = q.s; if (!this.pas(ms)) this.go(q.s); return; } else if (yut >= .05) { if (q.i !== Q.i) this.kt = 1; else if (q.y !== Q.y) this.ky = 1; else this.kf = 1; }
     }
     if (sek) { this.good = 0; this.bad++; if (this.bad >= (ms > goal * 1.5 ? 1 : 2)) { this.bad = 0; this.pas(ms); } return; }
@@ -81,7 +81,7 @@ export class Pace {
   }
   // sekin: avval ekranga chiqadigan nuqta va uzoq narsalar bir pog'ona, keyin ichki o'lcham (chegarasigacha), yana pog'ona, oxirida daraja
   pas(ms, og) {
-    const G = this.G, L = G.lim(), goal = this.cap || G60, au = this.auto(), s = G.scale, old = { ms, s, i: Q.i, y: Q.y }, ym = au ? 2 : 3, yq = () => { this.yoz('yengil', ms); this.yuk(Q.y + 1); this.chk = old; return true; }, f = Math.sqrt(cl(goal * .9 / Math.max(this.gpu > goal ? this.gpu : ms, 1), .3, 1));
+    const G = this.G, L = G.lim(), goal = this.cap || G60, au = this.auto(), s = G.scale, old = { ms, s, i: Q.i, y: Q.y, gv: this.gpu || this.ox }, ym = au ? 2 : 3, yq = () => { this.yoz('yengil', ms); this.yuk(Q.y + 1); this.chk = old; return true; }, f = Math.sqrt(cl(goal * .9 / Math.max(this.gpu > goal ? this.gpu : ms, 1), .3, 1));
     if (!this.ny && (Q.y < 1 || Q.y < 2 && G.k * .86 > s * G.k * 1.1)) return yq();
     if (!this.nf && s > L.lo + .004) { const n = Math.max(L.lo, s * cl(f, og ? .6 : .72, .93)); this.yoz('pastroq', ms); this.go(n); this.chk = old; return true; }
     if (!this.ny && Q.y < ym) return yq();
@@ -96,5 +96,5 @@ export class Pace {
   yuk(y, s) { this.G.yuk(y); if (s) { this.G.scale = cl(s, this.G.lim().min, 1); this.G.resize(); } this.toza(.7); }
   tier(i, s) { const y = i < Q.i ? Q.y : 0; this.G.applyTier(i, true); if (y) this.G.yuk(y); if (s) { const L = this.G.lim(); this.G.scale = cl(s, L.lo, L.hi); this.G.resize(); } this.toza(2.5); }
   // qurilma haqida qisqa hisobot: sozlamalardagi qator va keyingi ishga tushirish uchun (faqat o'yinchining shaxsiy hujjatida)
-  holat() { const P = this.G.post, q = (v, n = 1) => +(v ?? 0).toFixed(n); return { ok: this.t0 ? 1 : 0, tier: Q.i, y: Q.y, ich: [P.w, P.h], chiq: [P.W, P.H], ms: q(this.ms), ort: q(this.ort), p90: q(this.p90), jt: q(this.jt), tush: q(this.tush, 3), gv: q(this.gpu), ox: q(this.ox), yb: q(this.yb), js: q(this.c), js90: q(this.c90), jsm: q(this.cm), hz: Math.round(1000 / this.T), cap: Math.round(this.cap), jx: this.jx, gi: this.gi }; }
+  holat() { const P = this.G.post, q = (v, n = 1) => +(v ?? 0).toFixed(n); return { ok: this.t0 ? 1 : 0, tier: Q.i, y: Q.y, ich: [P.w, P.h], tar: [P.W, P.H], chiq: [P.OW, P.OH], ms: q(this.ms), ort: q(this.ort), p90: q(this.p90), jt: q(this.jt), tush: q(this.tush, 3), gv: q(this.gpu), ox: q(this.ox), yb: q(this.yb), js: q(this.c), js90: q(this.c90), jsm: q(this.cm), hz: Math.round(1000 / this.T), cap: Math.round(this.cap), jx: this.jx, gi: this.gi }; }
 }

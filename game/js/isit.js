@@ -18,7 +18,7 @@ export async function isit(G, kut, hammasi) {
   const A = bir(juftlar(G.scene)); ish.push([A, G.post.target]); ish.push([bir(juftlar(G.cast)), G.sh.rt[0]]);
   { const S = new Set(), L = []; for (const [g, m] of [...A, ...(G.veg.im ?? []).map(m => [G.veg.ic[0]?.me.geometry, m])]) { if (g && KUB.has(m.name) && !S.has(m)) { S.add(m); L.push([g, m]); } } ish.push([L, G.env.rt]); }
   const uk = U.uCarEnv.value; for (const [L, n] of ish) { const c = n === G.env.rt; if (c) U.uCarEnv.value = null; try { for (let i = 0; i < L.length; i += 48) { chiz(L.slice(i, i + 48), n); R.getContext().flush(); if (!c) await kut(); } } finally { U.uCarEnv.value = uk; } }
-  { const f = G.fx, p = G.post; if (f?.rm && p.ex) { const w = f.rm.visible; f.rm.visible = true; f.rain(G.cam, p.ex[0].texture, p.target.depthTexture, p.W, p.H, null); f.rm.visible = w; } } // yomg'ir to'g'ridan-to'g'ri ekranga chiziladi
+  { const f = G.fx, p = G.post; if (f?.rm && p.ex) { const w = f.rm.visible; f.rm.visible = true; f.rain(G.cam, p.ex[0].texture, p.target.depthTexture, p.W, p.H, p.OW !== p.W ? p.ldr() : null); f.rm.visible = w; } } // yomg'ir to'g'ridan-to'g'ri ekranga chiziladi
   if (G.asbob) { G.salon?.ps?.run(G.lib.gauR); for (const n of [G.lib.gauR, null]) chiz(juftlar(G.asbob.sc), n); } // asboblar: ekranga va mashina ichidagi ekranga
   R.setRenderTarget(null); G.post.first = true;
 }
