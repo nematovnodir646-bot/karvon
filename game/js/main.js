@@ -1,5 +1,5 @@
 // KARVON — ishga tushirish: yuklash, dunyoni yig'ish, kadr tartibi, sifatni qurilmaga moslash
-import { T, U, R, init, imgTex, imgPixels, GLArray, Q, TIER, setTier, caps, Pass, warm } from './gfx.js'; import { siq, siqTayyor } from './siqish.js';
+import { T, U, R, init, imgTex, imgPixels, GLArray, Q, TIER, setTier, caps, Pass, warm, sahna } from './gfx.js'; import { siq, siqTayyor } from './siqish.js';
 import * as D from './data.js';
 import { Sky } from './sky.js'; import { Shadows, cast } from './shadows.js'; import { Terrain } from './terrain.js'; import { Post } from './post.js'; import { Roads, LMN } from './roads.js'; import { Veg, Grass } from './veg.js'; import { Water } from './water.js'; import { CarLib, CarEnv, PAINTS } from './car.js'; import { MODEL } from './mspec.js';
 import { Ent, DT, surfaces, Statics, carCar } from './core.js'; import { Nav, Driver } from './nav.js'; import { Fx } from './fx.js'; import { CamRig } from './cam.js'; import { Input } from './input.js'; import { Build } from './build.js'; import { Lights } from './lights.js'; import { Salon } from './salon.js'; import { Game, places, EV, ZONES } from './game.js'; import { Parked } from './life.js';
@@ -68,7 +68,7 @@ async function boot() {
   U.uLamp.value = new T.DataTexture(new Uint8Array(4), 1, 1); U.uLamp.value.needsUpdate = true;
   await F.all; D.prog.cb = null; await step(.82, 'Relyef va yo‘llar', '');
   // ---- dunyoni yig'ish ----
-  const scene = new T.Scene(), cam = new T.PerspectiveCamera(62, 16 / 9, .3, 26000), fx = new Fx(scene), terr = new Terrain(W, scene); terr.vu.uVm.value = imgTex(vm, {}); const roads = new Roads(W, scene), sky = new Sky(); sky.update(0, cam.position); const sh = new Shadows(), post = new Post();
+  const scene = sahna(), cam = new T.PerspectiveCamera(62, 16 / 9, .3, 26000), fx = new Fx(scene), terr = new Terrain(W, scene); terr.vu.uVm.value = imgTex(vm, {}); const roads = new Roads(W, scene), sky = new Sky(); sky.update(0, cam.position); const sh = new Shadows(), post = new Post();
   const BA = new GLArray(17, 512, Q.aniso), BN = new GLArray(17, 512, Q.aniso), BT = await F.build, [la, ln] = await F.leaf; await ochish(BT, BA, BN); F.build = F.leaf = F.all = null; BA.done(); BN.done(); if (sq) caps.siqB = await siq(BA, BN, nap); const tex = { la: imgTex(la, { mips: true, aniso: Q.aniso }), ln: imgTex(ln, { mips: true }), ba: BA.tex, bn: BN.tex };
   await step(.85, 'Shaharlar qurilmoqda'); const nav = new Nav(W), veg = F.veg, statics = new Statics(); places(W, nav); const bld = await new Build(W, scene, statics, veg).init(tex), lit = new Lights(scene, bld);
   await step(.89, 'Daraxtlar ekilmoqda'); veg.build(scene, tex, statics); const grass = new Grass(scene), water = new Water(W, scene); cast.userData.pre = (c, ce, r) => { veg.cascade(c, ce, r); bld.ch.cascade(c, ce, r); }; const px1 = imgPixels(p1), px2 = imgPixels(m2); grass.xarita(W, px1, px2, imgPixels(p3), m1.width, p3.width); surfaces(W, px1, px2, m1.width, (x, z) => water.at(x, z));

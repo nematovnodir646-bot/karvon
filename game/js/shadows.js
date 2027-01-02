@@ -1,6 +1,6 @@
 // Quyosh soyalari: 4 kaskad (chuqurlik massivi, har kaskad alohida qatlam, apparat PCF) + relyef soyasi xaritasi
-import { T, U, R, rt, Pass, Q } from './gfx.js';
-export const cast = new T.Scene(); cast.matrixWorldAutoUpdate = true;
+import { T, U, R, rt, Pass, Q, sahna } from './gfx.js';
+export const cast = sahna();
 // kaskad doirasi: kamera oldidagi markazgacha masofa va radius
 export function doira(cam, c) { const sp = U.uSplit.value.toArray(), tY = Math.tan(cam.fov * Math.PI / 360), tX = tY * cam.aspect, k2 = tX * tX + tY * tY, a = c ? sp[c - 1] * .86 : .3, b = sp[c], z = Math.min(b, (a + b) / 2 * (1 + k2)); return [z, Math.ceil(Math.max(Math.hypot(b - z, b * Math.sqrt(k2)), Math.hypot(z - a, a * Math.sqrt(k2))) * 8) / 8 * 1.01]; }
 export class Shadows {

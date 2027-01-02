@@ -24,6 +24,10 @@ export function init(canvas, opt = {}) {
   T.ColorManagement.enabled = false; R = new T.WebGLRenderer({ canvas, context: gl, antialias: false, depth: false }); R.outputColorSpace = T.LinearSRGBColorSpace; R.toneMapping = T.NoToneMapping; R.autoClear = false; R.sortObjects = true; R.shadowMap.enabled = false; R.info.autoReset = false; R.debug.checkShaderErrors = !!opt.debug; R.setPixelRatio(1);
   caps.aniso = Math.min(8, R.capabilities.getMaxAnisotropy()); return R;
 }
+// Joylashuv hisobi: three.js har chizishda ko'rinmaydigan obyektlarni ham aylanib chiqadi (sahnaning beshdan to'rt qismi yashirin: olisdagi mashinalar, binolar).
+// Bu yerda yashirinlari o'tkazib yuboriladi va belgilab qo'yiladi: qayta ko'ringanda o'zi ham, ichidagilari ham yangidan hisoblanadi
+function joyla(o, kuch) { if (!o.visible) { o.matrixWorldNeedsUpdate = true; return; } if (o.matrixAutoUpdate) o.updateMatrix(); if (o.matrixWorldNeedsUpdate || kuch) { if (o.parent) o.matrixWorld.multiplyMatrices(o.parent.matrixWorld, o.matrix); else o.matrixWorld.copy(o.matrix); o.matrixWorldNeedsUpdate = false; kuch = true; } const C = o.children; for (let i = 0; i < C.length; i++) joyla(C[i], kuch); }
+export function sahna() { const s = new T.Scene(); s.updateMatrixWorld = k => joyla(s, !!k); return s; }
 // Ko'p bo'lakli shakl: hamma bo'lak bitta xotirada, ko'ringanlari (ketma-ket bo'lsa qo'shilib) bitta buyruq bilan chiziladi.
 // bosh() — ro'yxatni tozalash, qosh(boshi, soni) — indekslar oralig'ini qo'shish (kamera bo'yicha har chizishda qayta tuziladi)
 export function kopMesh(geo, mat, cap) {
